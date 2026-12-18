@@ -32,8 +32,13 @@ jobs:
       - name: Crea progetto Android
         run: npx cap add android
 
-      - name: Abilita Apri con per i PDF
+      - name: Abilita Apri con per i PDF e i widget
         run: python3 patch-manifest.py
+
+      - name: Aggiungi widget e collegamento con l'app
+        run: |
+          mkdir -p android/app/src/main/java/it/turnigpg/app
+          cp android-java/*.java android/app/src/main/java/it/turnigpg/app/
 
       - name: Applica icona TURNI GPG
         run: cp -r android-res/. android/app/src/main/res/
