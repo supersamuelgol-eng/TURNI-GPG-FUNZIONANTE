@@ -28,6 +28,28 @@ public class ShiftsWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_shifts);
         JSONObject d = WidgetData.load(c);
+        int bg = WidgetData.col(d, "bg", "#152038");
+        int accent = WidgetData.col(d, "accent", "#45c4a8");
+        int tile = WidgetData.col(d, "tile", "#1b2846");
+        int ink = WidgetData.col(d, "ink", "#e7edf8");
+        int muted = WidgetData.col(d, "muted", "#9aa8c2");
+        int ot = WidgetData.col(d, "ot", "#f0a35f");
+        WidgetData.tint(v, R.id.w_bg, bg, 170);
+        WidgetData.tint(v, R.id.w_line, accent, 130);
+        v.setInt(R.id.w_gloss, "setImageAlpha", 150);
+        WidgetData.tint(v, R.id.c_bg, tile, 130);
+        WidgetData.tint(v, R.id.c_ln, accent, 170);
+        v.setTextColor(R.id.sh_head, accent);
+        v.setTextColor(R.id.today_day, accent);
+        v.setTextColor(R.id.today_main, ink);
+        v.setTextColor(R.id.today_sub, muted);
+        v.setTextColor(R.id.today_hrs, ot);
+        v.setTextColor(R.id.next_title, muted);
+        for (int i = 0; i < 4; i++) {
+            v.setTextColor(RD[i], accent);
+            v.setTextColor(RT[i], ink);
+            v.setTextColor(RH[i], ot);
+        }
         String today = WidgetData.todayIso();
         String dayLab = "OGGI";
         String main = "Apri l'app per caricare i turni";

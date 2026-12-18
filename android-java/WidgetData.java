@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.graphics.Color;
 import org.json.JSONObject;
 import java.util.Calendar;
 
@@ -49,5 +50,21 @@ public class WidgetData {
         for (int id : a) m.updateAppWidget(id, SummaryWidget.build(c));
         int[] b = m.getAppWidgetIds(new ComponentName(c, ShiftsWidget.class));
         for (int id : b) m.updateAppWidget(id, ShiftsWidget.build(c));
+    }
+
+    // ---- tema: stessi colori dell'app ----
+    static int col(JSONObject d, String k, String def) {
+        try {
+            JSONObject th = d == null ? null : d.optJSONObject("th");
+            String v = th == null ? def : th.optString(k, def);
+            return Color.parseColor(v);
+        } catch (Exception e) {
+            return Color.parseColor(def);
+        }
+    }
+
+    static void tint(android.widget.RemoteViews v, int id, int color, int alpha) {
+        v.setInt(id, "setColorFilter", color | 0xFF000000);
+        v.setInt(id, "setImageAlpha", alpha);
     }
 }

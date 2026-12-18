@@ -1468,7 +1468,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     return Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'it'));
   }
   const pzList = () => '';
-  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').trim();
+  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\bvia\s+enzo\s+ferrari\b[\s,.]*(snc\b)?[\s,.]*(bari\b)?[\s,.]*(70128\b)?[\s,.]*(\(?\bba\b\)?)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
   const PZ_SEL = '[data-md="pz"], [data-f="pz"], #fill-pz';
   const pzPop = { el: null, input: null };
   function pzClose() { if (pzPop.el) { pzPop.el.remove(); pzPop.el = null; } pzPop.input = null; }
@@ -2382,6 +2382,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const now = new Date(); const p2x = (n) => String(n).padStart(2, '0');
     const ymNow = now.getFullYear() + '-' + p2x(now.getMonth() + 1);
     const m0 = S.months[mkey(w.id, ymNow)] || blank(w.id, ymNow); const a = calcola(w, m0).agg;
+    const th = widgetTheme();
     const h = (m) => fmtHM(m) || '0:00'; const st = a.stFerMin + a.stFestMin;
     const shifts = [];
     for (let k = 0; k < 21; k++) {
@@ -2390,10 +2391,17 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       if (!x || !x.t) continue;
       shifts.push({ d: ym + '-' + p2x(d.getDate()), lab: DS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()], t: TLONG[x.t] || '', r: x.t === 'L' ? (x.or || '') : '', pz: x.t === 'L' ? (x.pz || '') : '', h: x.t === 'L' ? (fmtHM((x.o || 0) + (x.s || 0)) || '') : '', sv: !!x.sv, n: !!x.n });
     }
-    return { ym: MESI[d0(now)] + ' ' + now.getFullYear(), ymk: ymNow, nome: w.nome, upd: Date.now(),
+    return { ym: MESI[d0(now)] + ' ' + now.getFullYear(), ymk: ymNow, th, nome: w.nome, upd: Date.now(),
       stats: [String(a.lav), h(a.ordMin + st), h(a.ordMin), h(st), h(a.stFerMin), h(a.stFestMin), String(a.notte), String(a.festLav), String(a.riposoNG), String(a.permL), String(a.sup), String(a.MA + a.PE)], shifts };
   }
   const d0 = (d) => d.getMonth();
+  function widgetTheme() {
+    const cs = getComputedStyle(document.documentElement); const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d');
+    const hex = (name, def) => {
+      try { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = cs.getPropertyValue('--' + name).trim() || def; cx.fillRect(0, 0, 1, 1); const p = cx.getImageData(0, 0, 1, 1).data; return '#' + [p[0], p[1], p[2]].map((n) => n.toString(16).padStart(2, '0')).join(''); } catch (e) { return def; }
+    };
+    return { bg: hex('surface', '#152038'), tile: hex('surface2', '#1b2846'), line: hex('accent', '#45c4a8'), accent: hex('accent', '#45c4a8'), ink: hex('ink', '#e7edf8'), muted: hex('muted', '#9aa8c2'), ot: hex('ot', '#f0a35f'), soft: hex('accent-soft', '#14352f'), edge: hex('line', '#2a3857') };
+  }
   let wgT = null;
   function pushWidget() {
     clearTimeout(wgT);
@@ -2496,6 +2504,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   };
   let lookKeys = [];
   function applyLook() {
+    try { pushWidget(); } catch (e) { /* ok */ }
     const L = S.look; const root = document.documentElement;
     lookKeys.forEach((k) => root.style.removeProperty('--' + k)); lookKeys = [];
     root.style.removeProperty('color-scheme');
