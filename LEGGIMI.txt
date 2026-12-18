@@ -1,0 +1,23 @@
+TURNI GPG - creare l'APK con GitHub
+
+1. Su github.com crea un repository (anche privato), es. "turni-gpg".
+2. Carica TUTTO il contenuto di questa cartella, compresa la cartella
+   nascosta ".github" (con "Add file > Upload files" trascina le cartelle
+   www, assets, .github e i file package.json, capacitor.config.json,
+   .gitignore). Se ".github" non compare, crea il file a mano:
+   "Add file > Create new file", nome: .github/workflows/android.yml,
+   e incolla il contenuto di android.yml.
+3. Vai nella scheda "Actions". Se chiede di abilitare i workflow, abilitali.
+   Il lavoro "Crea APK Android" parte da solo (oppure premi "Run workflow").
+4. Dopo 4-8 minuti, se vedi la spunta verde, apri quell'esecuzione e in fondo,
+   sotto "Artifacts", scarica "TURNI-GPG-apk" (uno zip con app-debug.apk).
+5. Sul telefono estrai lo zip, apri app-debug.apk e consenti
+   l'installazione da fonti sconosciute.
+
+Note
+- E' un APK "debug", firmato con una chiave di prova: va bene per uso
+  personale, non per il Play Store.
+- I dati restano sul telefono. Reinstallando l'APK sopra quello vecchio
+  i dati si mantengono; disinstallando l'app si perdono (fai un Backup
+  dalla sezione Parametri prima).
+- Per aggiornare l'app: sostituisci i file in www/ e il workflow ricrea l'APK.

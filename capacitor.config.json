@@ -1,0 +1,7 @@
+{
+  "appId": "it.turnigpg.app",
+  "appName": "TURNI GPG",
+  "webDir": "www",
+  "backgroundColor": "#131417",
+  "server": { "androidScheme": "https" }
+}
