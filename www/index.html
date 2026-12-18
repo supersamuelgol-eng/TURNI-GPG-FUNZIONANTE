@@ -891,7 +891,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
       id: uid('w'), nome: nome || 'Nuovo lavoratore', matricola: '', azienda: '', qualifica: '', livello: '', ccnl: '', assunzione: '', patrono: '',
       retr: { pagaBase: 0, scatti: 0, adPersonam: 0, altri: [] },
       div: { giorni: 26, ore: 173 },
-      turno: { ord: '6:40', str: '' },
+      turno: { ord: '7:15', str: '', v2: 1 },
       magg: { stFeriale: 30, stFestivo: 40, lavFestivo: 35, riposoNG: 40, festivitaNG: 100, permessoLav: 100, malattia: 100 },
       indennita: [],
       contributi: [{ id: uid('c'), nome: 'Contributo IVS', aliquota: 9.19, base: 'imponibile', deducibile: true }],
@@ -914,7 +914,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     w.id = 'w-demo';
     Object.assign(w, { matricola: '000045', azienda: 'Securpol S.p.A. – Operativi Bari', qualifica: 'Guardia particolare giurata', livello: 'Livello 4', ccnl: 'CNEL HV17', assunzione: '2004-08-05' });
     w.retr = { pagaBase: 1468.88, scatti: 126.78, adPersonam: 59.22, altri: [] };
-    w.turno = { ord: '7:15', str: '1:45' };
+    w.turno = { ord: '7:15', str: '', v2: 1 };
     w.indennita = [
       { id: 'i1', nome: 'Ind. lavoro domenica', tariffa: 0.71, base: 'retribuiti', qta: 1, figurativa: false, sost: true },
       { id: 'i2', nome: 'Ind. lavoro notturno (SNPF)', tariffa: 4.18, base: 'lavorati', qta: 1, figurativa: false, sost: true },
@@ -1484,6 +1484,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
   window.addEventListener('resize', pzClose);
 
   // ---------- TURNI ----------
+  const svFromPz = (v) => /(^|[^a-z0-9])(spv|supervisor[ei]?)([^a-z0-9]|$)/i.test(String(v || ''));
   function parseRange(str) {
     const m = String(str || '').trim().toLowerCase().match(/^(\d{1,2})(?:\s*[,.:h]\s*(\d{1,2}))?\s*(?:-|–|—|\/|a|alle)\s*(\d{1,2})(?:\s*[,.:h]\s*(\d{1,2}))?$/);
     if (!m) return null;
@@ -1598,7 +1599,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
           }
         }
       }
-      else if (f === 'pz') { const v = el.value.trim().slice(0, 80); if (v) d.pz = v; else delete d.pz; }
+      else if (f === 'pz') { const v = el.value.trim().slice(0, 80); const old = d.pz || ''; if (v) d.pz = v; else delete d.pz; if (v && v !== old && svFromPz(v)) d.sv = true; }
       else if (f === 'f') { const auto = E.infoGiorno(S.ym, g, w.patrono).festivoAuto; if (el.checked === auto) delete d.f; else d.f = el.checked; }
       else d[f] = el.checked;
     }
@@ -1621,9 +1622,9 @@ button, .cell, .chip, summary { touch-action: manipulation; }
       const inf = E.infoGiorno(S.ym, g, w.patrono);
       if (!days.includes(inf.dow)) continue;
       if (onlyEmpty && m.giorni[g] && m.giorni[g].t) continue;
-      m.giorni[g] = t === 'L' ? Object.assign({ t, o, s }, pz ? { pz } : {}) : { t };
+      m.giorni[g] = t === 'L' ? Object.assign({ t, o, s }, pz ? { pz } : {}, pz && svFromPz(pz) ? { sv: true } : {}) : { t };
     }
-    if (t === 'L') { w.turno.ord = fmtHM(o) || w.turno.ord; w.turno.str = fmtHM(s); saveW(); }
+    
     saveM(); renderView(); renderBar();
   }
 
@@ -1653,7 +1654,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     return `<div class="cal"><div class="cal-head">${heads}</div><div class="cal-grid">${cells}</div></div>
     <div class="legend"><span><i class="n">N</i>notte</span><span><i class="r">R</i>riposo non goduto</span><span><i class="p">P</i>permesso lavorato</span><span><i class="s">S</i>supervisore</span><span style="color:var(--ot)">+1:45 straordinario</span><span style="color:var(--fest)">sfondo rosso: festivo</span><span>Tocca un giorno per modificarlo</span></div>
     ${statsHTML(c)}
-    <details class="panel" id="imp"${S.imp.files.length || S.imp.rows || S.imp.msg || S.imp.err ? ' open' : ''}><summary>Importa i turni da PDF o foto</summary><div class="body" id="imp-body">${impHTML()}</div></details>
+    <details class="panel" id="imp"${S.imp.files.length || S.imp.rows || S.imp.msg || S.imp.err ? ' open' : ''}><summary>Importa i turni da PDF</summary><div class="body" id="imp-body">${impHTML()}</div></details>
     <button class="btn reset" type="button" data-reset="1">Reset turni</button>`;
   }
 
@@ -1722,7 +1723,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
   }
   function onModalInput(el) {
     const f = el.dataset.md; if (f !== 'o' && f !== 's' && f !== 'pz') return;
-    mutateDay(S.dayG, f, el); if (f !== 'pz') updModalTot(); refreshStatsSoft();
+    mutateDay(S.dayG, f, el); if (f !== 'pz') updModalTot(); else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; } refreshStatsSoft();
   }
   function stepDay(d) { const n = E.giorniNelMese(...Object.values(E.parseYM(S.ym)).slice(0, 2)); S.dayG = Math.min(n, Math.max(1, S.dayG + d)); renderDayModal(); const bx = $('#modalbox'); bx.classList.remove('sr', 'sl'); void bx.offsetWidth; bx.classList.add(d > 0 ? 'sr' : 'sl'); }
   function clearDay() { const m = editM(); delete m.giorni[String(S.dayG)]; saveM(); renderDayModal(); }
@@ -1732,11 +1733,9 @@ button, .cell, .chip, summary { touch-action: manipulation; }
   function refreshImp() { const el = $('#imp-body'); if (el) el.innerHTML = impHTML(); }
   function impHTML() {
     const I = S.imp; const w = curW(); let h = '';
-    if (S.smp.state === 'init') return hint('Controllo se la lettura con Claude è disponibile…');
-    const caps = S.smp.caps && S.smp.caps.images;
-    const accept = (caps ? caps.mediaTypes.join(',') : 'image/jpeg,image/png,image/webp,image/gif') + ',application/pdf';
-    h += `<div class="dropz${I.dragOver ? ' over' : ''}" id="dropz">${hint('Carica il PDF «Stampa dei servizi»: viene letto direttamente su questo dispositivo, senza inviare nulla a nessuno. Tu controlli i turni prima di applicarli.' + (impOk() ? ' Per le foto e per i fogli in altro formato la lettura passa da Claude con il tuo account.' : ' Le foto e i fogli in altro formato richiedono la lettura con Claude, non disponibile in questa copia.'))}
-      <div class="row-actions"><button class="btn small" type="button" id="imp-pick">Scegli file</button><input type="file" id="imp-file" accept="${esc(accept)}" multiple hidden><span class="hint">oppure trascinali qui</span></div>
+    const accept = 'application/pdf,.pdf,.PDF';
+    h += `<div class="dropz${I.dragOver ? ' over' : ''}" id="dropz">${hint('Carica il PDF «Stampa dei servizi»: viene letto direttamente su questo dispositivo, senza inviare nulla a nessuno. Tu controlli i turni prima di applicarli.')}
+      <div class="row-actions"><button class="btn small" type="button" id="imp-pick">Scegli file</button><input type="file" id="imp-file" accept="${esc(accept)}" multiple hidden><span class="hint">oppure trascina qui il PDF</span></div>
       ${I.files.length ? `<div class="fl-list">${I.files.map((f, i) => `<div class="fl-item">${f.kind === 'img' ? `<img alt="" src="${esc(f.url)}">` : '<div class="ic">PDF</div>'}<div class="nm">${esc(f.name)}</div><button class="btn small ghost" type="button" data-rmf="${i}" aria-label="Rimuovi ${esc(f.name)}">✕</button></div>`).join('')}</div>` : ''}
       <div class="row-actions"><button class="btn primary" type="button" id="imp-run"${I.busy || !I.files.length ? ' disabled' : ''}>${I.busy ? 'Lettura in corso…' : 'Leggi i turni'}</button>${I.busy ? '<button class="btn" type="button" id="imp-cancel">Annulla</button>' : ''}${I.files.length && !I.busy ? '<button class="btn ghost" type="button" id="imp-clear">Svuota</button>' : ''}</div></div>`;
     if (I.err) h += `<div class="msg">${esc(I.err)}</div>`;
@@ -1762,8 +1761,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     const I = S.imp; I.err = ''; I.msg = ''; I.rows = null;
     Array.from(files).forEach((f) => {
       if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) I.files.push({ name: f.name, kind: 'pdf', file: f });
-      else if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) I.files.push({ name: f.name, kind: 'img', file: f, url: URL.createObjectURL(f) });
-      else I.err = 'Il file «' + f.name + '» non è supportato: usa PDF, JPEG, PNG o WebP.';
+      else I.err = 'Il file «' + f.name + '» non è supportato: carica solo file PDF.';
     });
     renderView();
   }
@@ -1842,7 +1840,8 @@ button, .cell, .chip, summary { touch-action: manipulation; }
   async function runImport() {
     const I = S.imp; const w = curW(); if (I.busy || !I.files.length) return;
     if (await localImport()) return;
-    if (!impOk()) { I.err = 'Non ho riconosciuto il formato «Stampa dei servizi» in questo file. Le foto e gli altri formati richiedono la lettura con Claude, non disponibile in questa copia.'; refreshImp(); return; }
+    I.err = 'Non ho riconosciuto il formato «Stampa dei servizi» in questo PDF. Controlla di aver scelto il file giusto.'; refreshImp(); return;
+    if (!impOk()) return;
     const caps = S.smp.caps && S.smp.caps.images; const maxImgs = caps ? caps.maxCount : 5;
     I.busy = true; I.err = ''; I.msg = ''; I.rows = null; I.ctl = new AbortController(); refreshImp();
     try {
@@ -1891,7 +1890,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     I.rows.forEach((r) => {
       if (!r.sel) return;
       const ex = m.giorni[r.g] && m.giorni[r.g].t; if (ex && !I.over) return;
-      m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}) : { t: r.t };
+      m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
       k++;
     });
     if (!k) { I.msg = ''; I.err = 'Nessun giorno applicato: quelli selezionati sono già compilati. Spunta «Sovrascrivi i giorni già compilati» oppure seleziona altre righe.'; refreshImp(); return; }
@@ -2144,8 +2143,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     </div></div></details>
     <details class="panel" open><summary>Turno tipo</summary><div class="body"><div class="grid2">
       ${field('Ore ordinarie', 'turno.ord', w.turno.ord, 'hm', { ph: '7:15' })}
-      ${field('Straordinario', 'turno.str', w.turno.str, 'hm', { ph: '1:45' })}
-    </div>${hint('Sono gli orari proposti quando scegli «Lavoro» in un giorno e quelli usati da «Compila il mese».')}</div></details>
+      ${field('Straordinario', 'turno.str', w.turno.str, 'hm', { ph: '0:00' })}
+    </div>${hint('Ore ordinarie proposte quando scegli «Lavoro» in un giorno. Lo straordinario si inserisce a mano (o si calcola dall’orario di servizio).')}</div></details>
     <div class="card flat"><div class="row-actions">
       <button class="btn" type="button" id="dup">Duplica lavoratore</button>
       <button class="btn" type="button" id="backup">Backup e ripristino</button>
@@ -2307,7 +2306,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
 
   // ---------- eventi ----------
   function wire() {
-    $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) { if (S.tab !== b.dataset.tab) { S.tab = b.dataset.tab; renderView('enter'); } } });
+    $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) { if (S.tab !== b.dataset.tab) { (S.tabHist = S.tabHist || []).push(S.tab); S.tab = b.dataset.tab; renderView('enter'); } } });
     $('#wsel').addEventListener('change', (e) => { S.wid = e.target.value; renderView('enter'); });
     $('#prev').addEventListener('click', () => { S.ym = shiftYM(S.ym, -1); renderView('enter-r'); });
     $('#next').addEventListener('click', () => { S.ym = shiftYM(S.ym, 1); renderView('enter-l'); });
@@ -2350,6 +2349,77 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     $('#status').addEventListener('click', () => { if (P.kind === 'db' && Object.keys(P.failed).length) P.flushAll(); });
     wireMenu();
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#menu').hidden) closeMenu(); else if (!$('#modal').hidden) closeModal(); } });
+  }
+
+
+  // ---------- tasto indietro / schermo intero ----------
+  const CAP = () => (window.Capacitor && window.Capacitor.Plugins) || null;
+  function showExit() {
+    S.dayG = null; S.exitOpen = true;
+    $('#modalbox').innerHTML = '<h3>Uscire dall’app?</h3><p class="hint">Le modifiche sono già salvate.</p><div class="row-actions"><button class="btn" type="button" id="exit-no">Resta</button><button class="btn danger" type="button" id="exit-yes">Esci</button></div>';
+    showModal(null);
+  }
+  function doExit() {
+    S.exitOpen = false; const c = CAP();
+    try { if (c && c.App && c.App.exitApp) { c.App.exitApp(); return; } } catch (e) { /* ok */ }
+    S.exiting = true; try { history.go(-2); } catch (e) { /* ok */ }
+    setTimeout(() => { try { window.close(); } catch (e) { /* ok */ } S.exiting = false; }, 400);
+  }
+  function handleBack() {
+    if (S.exitOpen) { S.exitOpen = false; closeModal(); return; }
+    if (!$('#menu').hidden) { closeMenu(); return; }
+    if (!$('#modal').hidden) { closeModal(); return; }
+    while (S.tabHist && S.tabHist.length) { const t = S.tabHist.pop(); if (t !== S.tab) { S.tab = t; renderView('enter'); return; } }
+    if (S.tab !== 'calendario') { S.tab = 'calendario'; renderView('enter'); return; }
+    showExit();
+  }
+  function initBack() {
+    document.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('#exit-yes')) doExit();
+      else if (e.target.closest && e.target.closest('#exit-no')) { S.exitOpen = false; closeModal(); }
+    });
+    const c = CAP();
+    if (c && c.App && c.App.addListener) {
+      c.App.addListener('backButton', () => handleBack());
+      c.App.addListener('appUrlOpen', (ev) => { if (ev && ev.url) openPdfUrl(ev.url); });
+      if (c.App.getLaunchUrl) c.App.getLaunchUrl().then((r) => { if (r && r.url) openPdfUrl(r.url); }).catch(() => {});
+      return;
+    }
+    if (!window.TURNI_STANDALONE) return;
+    try {
+      history.replaceState({ t: 'base' }, ''); history.pushState({ t: 'app' }, '');
+      window.addEventListener('popstate', () => {
+        if (S.exiting) return;
+        try { history.pushState({ t: 'app' }, ''); } catch (e) { /* ok */ }
+        handleBack();
+      });
+    } catch (e) { /* ok */ }
+  }
+  // PDF aperto da «Apri con» (solo APK): lo legge e applica i turni
+  async function openPdfUrl(url) {
+    if (!/^(content|file):/i.test(String(url))) return;
+    try {
+      if (S.dayG) closeModal(); if (!$('#modal').hidden) hideModal();
+      toast('Leggo il PDF…');
+      const src = window.Capacitor.convertFileSrc(url);
+      const r = await fetch(src); if (!r.ok) throw new Error('http ' + r.status);
+      const blob = await r.blob();
+      const f = new File([blob], 'turni.pdf', { type: 'application/pdf' });
+      if (!curW()) { addWorker(E.nuovoLavoratore('Nuovo lavoratore')); }
+      S.tab = 'calendario'; const I = S.imp; I.files = [{ name: 'turni.pdf', kind: 'pdf', file: f }]; I.err = ''; I.msg = ''; I.rows = null; I.over = false;
+      renderView();
+      await runImport();
+      if (I.rows && I.rows.length) {
+        const n = I.rows.filter((x) => x.sel).length;
+        if (n) { applyImport(); toast('Importati ' + n + (n === 1 ? ' giorno' : ' giorni') + ' dal PDF'); }
+        else toast('Tutti i giorni del PDF erano già compilati', true);
+      } else toast(I.err || 'Nessun turno trovato nel PDF', true);
+    } catch (e) { toast('Non riesco ad aprire il PDF', true); }
+  }
+
+  function initFullscreen() {
+    const c = CAP();
+    try { if (c && c.StatusBar) { if (c.StatusBar.setOverlaysWebView) c.StatusBar.setOverlaysWebView({ overlay: true }); c.StatusBar.hide(); } } catch (e) { /* ok */ }
   }
 
   // ---------- aspetto (temi) ----------
@@ -2451,7 +2521,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     $('#menu-btn').addEventListener('click', (e) => { e.stopPropagation(); if ($('#menu').hidden) openMenu(); else closeMenu(); });
     $('#menu-look').addEventListener('click', () => { closeMenu(); openLook(); });
     $('#menu-pdf').addEventListener('click', () => { closeMenu(); openPdf(); });
-    const mk = $('#menu-key'); if (mk) { if (window.TURNI_STANDALONE) mk.hidden = false; mk.addEventListener('click', () => { closeMenu(); openKey(); }); }
+    const mk = $('#menu-key'); if (mk) { mk.hidden = true; mk.addEventListener('click', () => { closeMenu(); openKey(); }); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.menuwrap')) closeMenu(); });
   }
 
@@ -2636,7 +2706,9 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       const yms = Object.values(S.months).filter((m) => m.wid === S.wid).map((m) => m.ym).sort();
       if (yms.length) S.ym = yms[yms.length - 1];
     }
+    Object.keys(S.workers).forEach((id) => { const w0 = S.workers[id]; if (w0 && w0.turno && !w0.turno.v2) { w0.turno.ord = '7:15'; w0.turno.str = ''; w0.turno.v2 = 1; P.save('workers', id); } });
     S.ready = true; setStatus(); P.refreshStatus(); renderView('enter');
+    initBack(); initFullscreen();
     (async () => {
       try {
         const sm = window.claude && window.claude.use ? await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(() => r(null), 12000))]) : null;
