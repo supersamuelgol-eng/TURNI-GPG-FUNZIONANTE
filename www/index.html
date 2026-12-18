@@ -62,7 +62,8 @@
     async save(req) {
       const data = req.data instanceof Blob ? req.data : new Blob([req.data], { type: /\.pdf$/i.test(req.filename) ? 'application/pdf' : 'application/octet-stream' });
       const file = new File([data], req.filename, { type: data.type });
-      const CP = window.Capacitor && window.Capacitor.Plugins;
+      const CC = window.Capacitor; const gp = (n) => { try { return CC && ((CC.Plugins && CC.Plugins[n]) || (CC.registerPlugin && CC.registerPlugin(n))); } catch (e) { return null; } };
+      const CP = CC ? { Filesystem: gp('Filesystem'), Share: gp('Share') } : null;
       if (CP && CP.Filesystem && CP.Share) {
         try {
           const buf = new Uint8Array(await data.arrayBuffer()); let bin = '';
@@ -538,32 +539,47 @@ html[data-look="neon"] details.panel#imp { border-color: var(--tc-list); box-sha
 html[data-look="neon"] details.panel#pay { border-color: var(--tc-slip); box-shadow: 0 0 14px color-mix(in srgb, var(--tc-slip) 40%, transparent); }
 
 /* ---- schermata di apertura ---- */
-.splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 30% 85%, #1d3f8f 0%, #0c1a3d 55%, #060c1f 100%); color: #fff; transition: opacity .55s ease, transform .55s ease; cursor: pointer; }
+.splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #25272d 0%, #17181c 55%, #0d0e11 100%); color: #fff; transition: opacity .6s ease, transform .6s ease; cursor: pointer; --nb: #19b8ff; --nc: #d6f6ff; --nd: #0a7bff; }
 .splash[hidden] { display: none; }
-.splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
-.sp-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff8, transparent), radial-gradient(1.5px 1.5px at 78% 12%, #fff8, transparent), radial-gradient(1px 1px at 55% 30%, #fff7, transparent), radial-gradient(1.5px 1.5px at 90% 55%, #fff6, transparent), radial-gradient(1px 1px at 30% 62%, #fff6, transparent), radial-gradient(1px 1px at 8% 80%, #fff5, transparent); }
+.splash.out { opacity: 0; transform: scale(1.05); pointer-events: none; }
+.sp-grid { position: absolute; left: -50%; right: -50%; bottom: -8%; height: 62%; transform: perspective(380px) rotateX(62deg); transform-origin: 50% 100%; background-image: linear-gradient(rgba(25,184,255,.55) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(25,184,255,.55) 1.5px, transparent 1.5px); background-size: 54px 54px; -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 92%); mask-image: linear-gradient(to top, #000 10%, transparent 92%); opacity: .75; }
+.sp-rings { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
+.sp-rings i { position: absolute; left: -50vmin; top: -50vmin; width: 100vmin; height: 100vmin; border-radius: 50%; border: 2px solid var(--nb); box-shadow: 0 0 22px var(--nb), inset 0 0 22px rgba(25,184,255,.35); opacity: 0; transform: scale(.1); }
+.sp-scan { position: absolute; left: -20%; right: -20%; top: 0; height: 22%; background: linear-gradient(to bottom, transparent, rgba(25,184,255,.16) 60%, rgba(214,246,255,.35) 98%, transparent); opacity: 0; transform: translateY(-100%); }
+.sp-sparks { position: absolute; inset: 0; pointer-events: none; }
+.sp-sparks b { position: absolute; left: var(--x); bottom: -6px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--nc); box-shadow: 0 0 8px 2px var(--nb), 0 0 18px var(--nb); opacity: 0; }
 .sp-track { position: absolute; left: 50%; top: 58%; width: 260vmax; height: 0; transform: translate(-50%, 0) rotate(-35deg); }
-.sp-plane { position: absolute; left: 0; top: -24px; width: 76px; height: 48px; transform: translateX(60vmax); filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
-.sp-trail { position: absolute; right: 70px; top: 23px; width: 60vmax; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75)); }
-.sp-txt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 16px; }
-.sp-title { margin: 0; display: flex; font: 700 clamp(40px, 13vw, 84px)/1 var(--sans); letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 24px rgba(120,170,255,.55); }
+.sp-plane { position: absolute; left: 0; top: -48px; width: 104px; height: 96px; transform: translateX(60vmax); filter: drop-shadow(0 0 6px var(--nb)) drop-shadow(0 0 16px var(--nb)); }
+.sp-trail { position: absolute; right: 92px; top: 46px; width: 70vmax; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, rgba(25,184,255,.9) 70%, var(--nc)); box-shadow: 0 0 12px var(--nb), 0 -14px 0 -1px rgba(25,184,255,.35), 0 14px 0 -1px rgba(25,184,255,.35); }
+.sp-txt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px; }
+.sp-title { margin: 0; display: flex; font: 800 clamp(40px, 13vw, 84px)/1 var(--sans); letter-spacing: .06em; white-space: nowrap; color: var(--nc); text-shadow: 0 0 4px var(--nc), 0 0 12px var(--nb), 0 0 28px var(--nb), 0 0 56px var(--nd); }
 .sp-title span { display: inline-block; }
 .sp-title .sp { width: .35em; }
-.sp-line { height: 3px; width: 0; border-radius: 3px; background: linear-gradient(90deg, #5ea0ff, #34d4b5); }
-.sp-sub { margin: 0; font: 500 clamp(13px, 3.6vw, 18px)/1.2 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: #b9cdf5; opacity: 0; }
-@keyframes spletter { from { opacity: 0; transform: translateY(34px) scale(.6) rotate(-6deg); filter: blur(6px); } 60% { opacity: 1; transform: translateY(-6px) scale(1.08); filter: none; } to { opacity: 1; transform: none; filter: none; } }
+.sp-line { height: 3px; width: 0; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--nb), var(--nc), var(--nb), transparent); box-shadow: 0 0 14px var(--nb); }
+.sp-sub { margin: 0; font: 600 clamp(13px, 3.6vw, 18px)/1.2 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: #8fdcff; text-shadow: 0 0 10px var(--nb); opacity: 0; }
+@keyframes spletter { 0% { opacity: 0; transform: translateY(26px) scale(.7); filter: blur(7px); } 30% { opacity: 1; filter: none; transform: none; } 38% { opacity: .15; } 46% { opacity: 1; } 54% { opacity: .35; } 62%, 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes spline { from { width: 0; } to { width: min(66vw, 400px); } }
+@keyframes spsub { from { opacity: 0; transform: translateY(8px); letter-spacing: .6em; } to { opacity: 1; transform: none; letter-spacing: .34em; } }
+@keyframes spglow { 0%, 100% { text-shadow: 0 0 4px var(--nc), 0 0 10px var(--nb), 0 0 22px var(--nb), 0 0 44px var(--nd); } 50% { text-shadow: 0 0 5px var(--nc), 0 0 16px var(--nb), 0 0 38px var(--nb), 0 0 80px var(--nd); } }
 @keyframes spfly { from { transform: translateX(62vmax); } to { transform: translateX(200vmax); } }
-@keyframes spline { from { width: 0; } to { width: min(62vw, 380px); } }
-@keyframes spsub { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes spglow { 0%, 100% { text-shadow: 0 0 24px rgba(120,170,255,.45); } 50% { text-shadow: 0 0 34px rgba(120,170,255,.95); } }
+@keyframes spgrid { from { background-position: 0 0; } to { background-position: 0 54px; } }
+@keyframes spring { 0% { opacity: .9; transform: scale(.08); } 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes spscan { 0% { opacity: 0; transform: translateY(-100%); } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateY(460%); } }
+@keyframes spspark { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--h)) scale(1.1); } }
 @media (prefers-reduced-motion: no-preference) {
-  .sp-title span { opacity: 0; animation: spletter .65s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(.25s + var(--i, 0) * .07s); }
-  .sp-title { animation: spglow 1.6s 1.2s ease-in-out infinite; }
-  .sp-plane { animation: spfly 2.3s .3s ease-in-out both; }
-  .sp-line { animation: spline .7s 1s cubic-bezier(.2,.8,.2,1) forwards; }
-  .sp-sub { animation: spsub .6s 1.3s both; }
+  .sp-grid { animation: spgrid 1.1s linear infinite; }
+  .sp-rings i { animation: spring 3.6s cubic-bezier(.2,.6,.3,1) infinite; }
+  .sp-rings i:nth-child(2) { animation-delay: 1.2s; }
+  .sp-rings i:nth-child(3) { animation-delay: 2.4s; }
+  .sp-scan { animation: spscan 2.8s .5s ease-in-out 2; }
+  .sp-sparks b { animation: spspark var(--d) var(--w) ease-out infinite; }
+  .sp-title span { opacity: 0; animation: spletter .9s ease-out both; animation-delay: calc(.35s + var(--i, 0) * .13s); }
+  .sp-title { animation: spglow 1.8s 1.8s ease-in-out infinite; }
+  .sp-plane { animation: spfly 4.6s .5s ease-in-out both; }
+  .sp-line { animation: spline .9s 1.7s cubic-bezier(.2,.8,.2,1) forwards; }
+  .sp-sub { animation: spsub .8s 2.1s both; }
 }
-@media (prefers-reduced-motion: reduce) { .sp-line { width: min(62vw, 380px); } .sp-sub { opacity: 1; } .sp-plane { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-line { width: min(66vw, 400px); } .sp-sub { opacity: 1; } .sp-plane, .sp-scan { display: none; } }
 
 .status[hidden] { display: none !important; }
 .ttl { display: flex; align-items: center; gap: 10px; }
@@ -617,8 +633,8 @@ button, .cell, .chip, summary { touch-action: manipulation; }
 </div>
 <div class="bar" id="bar"></div>
 <div class="splash" id="splash" role="presentation">
-  <div class="sp-stars"></div>
-  <div class="sp-track"><div class="sp-plane"><div class="sp-trail"></div><svg viewBox="0 0 64 40" width="76" height="48" aria-hidden="true"><path d="M30 18 L15 1 L24 1 L46 18Z M30 22 L15 39 L24 39 L46 22Z M10 19 L2 9 L8 9 L17 18Z M10 21 L2 31 L8 31 L17 22Z" fill="#cfe3ff"/><path d="M5 20 Q9 16.5 40 16.5 Q58 16.5 62 20 Q58 23.5 40 23.5 Q9 23.5 5 20Z" fill="#fff"/><path d="M52 18.6 Q58 18.8 60 20 Q58 19.6 52 19.4Z" fill="#2b5cd9"/><g fill="#2b5cd9"><circle cx="24" cy="20" r="1"/><circle cx="29" cy="20" r="1"/><circle cx="34" cy="20" r="1"/><circle cx="39" cy="20" r="1"/></g></svg></div></div>
+  <div class="sp-grid"></div><div class="sp-rings"><i></i><i></i><i></i></div><div class="sp-scan"></div><div class="sp-sparks"><b style="--x:45%;--s:3px;--h:-60vh;--d:3.8s;--w:0.2s"></b><b style="--x:72%;--s:3px;--h:-58vh;--d:3.6s;--w:2.7s"></b><b style="--x:31%;--s:3px;--h:-40vh;--d:3.4s;--w:0.2s"></b><b style="--x:15%;--s:5px;--h:-62vh;--d:2.7s;--w:1.7s"></b><b style="--x:32%;--s:5px;--h:-75vh;--d:3.6s;--w:0.2s"></b><b style="--x:78%;--s:4px;--h:-38vh;--d:4.4s;--w:0.1s"></b><b style="--x:21%;--s:4px;--h:-61vh;--d:2.9s;--w:0.4s"></b><b style="--x:43%;--s:5px;--h:-78vh;--d:2.9s;--w:1.7s"></b><b style="--x:85%;--s:3px;--h:-58vh;--d:2.8s;--w:2.1s"></b><b style="--x:76%;--s:3px;--h:-74vh;--d:3.0s;--w:2.0s"></b><b style="--x:58%;--s:4px;--h:-64vh;--d:3.7s;--w:1.4s"></b><b style="--x:42%;--s:3px;--h:-85vh;--d:2.9s;--w:2.3s"></b><b style="--x:14%;--s:5px;--h:-54vh;--d:3.5s;--w:2.6s"></b><b style="--x:61%;--s:4px;--h:-73vh;--d:4.4s;--w:0.4s"></b><b style="--x:57%;--s:3px;--h:-83vh;--d:3.2s;--w:2.8s"></b><b style="--x:57%;--s:3px;--h:-77vh;--d:2.7s;--w:1.7s"></b><b style="--x:44%;--s:4px;--h:-79vh;--d:3.2s;--w:1.5s"></b><b style="--x:62%;--s:3px;--h:-40vh;--d:4.3s;--w:1.4s"></b></div>
+  <div class="sp-track"><div class="sp-plane"><div class="sp-trail"></div><svg viewBox="-52 -58 130 116" width="104" height="96" aria-hidden="true"><path d="M-46 0 Q-40 -9 -20 -9 L10 -9 L-8 -52 L6 -52 L38 -9 L58 -9 Q72 -9 72 0 Q72 9 58 9 L38 9 L6 52 L-8 52 L10 9 L-20 9 Q-40 9 -46 0Z" fill="#10adff" stroke="#d6f6ff" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
   <div class="sp-txt"><h2 class="sp-title" aria-label="TURNI GPG"><span style="--i:0">T</span><span style="--i:1">U</span><span style="--i:2">R</span><span style="--i:3">N</span><span style="--i:4">I</span><span class="sp"> </span><span style="--i:6">G</span><span style="--i:7">P</span><span style="--i:8">G</span></h2><div class="sp-line"></div><p class="sp-sub">orari e straordinari</p></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -1328,6 +1344,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     },
     save(coll, id) {
       const key = coll + '/' + id;
+      try { pushWidget(); } catch (e) { /* ok */ }
       if (this.kind === 'db') {
         this.dirty[key] = (this.dirty[key] || 0) + 1;
         clearTimeout(this.timers[key]);
@@ -1394,8 +1411,8 @@ button, .cell, .chip, summary { touch-action: manipulation; }
     void el.offsetWidth; el.classList.add('in');
     clearTimeout(toastT); toastT = setTimeout(() => { el.classList.remove('in'); toastT = setTimeout(() => { el.hidden = true; }, 300); }, 2200);
   }
-  const saveW = () => P.save('workers', S.wid);
-  const saveM = () => P.save('months', mkey(S.wid, S.ym));
+  const saveW = () => { P.save('workers', S.wid); pushWidget(); };
+  const saveM = () => { P.save('months', mkey(S.wid, S.ym)); pushWidget(); };
 
   // ---------- helpers vista ----------
   const TIPI = [['', '— nessun turno —'], ['L', 'Lavoro'], ['FE', 'Ferie'], ['PE', 'Permesso retribuito'], ['MA', 'Malattia'], ['AN', 'Assenza non retribuita'], ['R', 'Riposo']];
@@ -2353,7 +2370,39 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
 
 
   // ---------- tasto indietro / schermo intero ----------
-  const CAP = () => (window.Capacitor && window.Capacitor.Plugins) || null;
+  const plugC = {};
+  function plug(n) {
+    const C = window.Capacitor; if (!C) return null;
+    try { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? (plugC[n] = plugC[n] || C.registerPlugin(n)) : null); } catch (e) { return null; }
+  }
+  const CAP = () => { const C = window.Capacitor; if (!C || (C.isNativePlatform && !C.isNativePlatform())) return null; return { App: plug('App'), StatusBar: plug('StatusBar'), WidgetBridge: plug('WidgetBridge') }; };
+  // ---------- dati per i widget Android (solo APK) ----------
+  const DS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  const MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  function widgetData() {
+    const w = curW(); if (!w) return null;
+    const now = new Date(); const p2x = (n) => String(n).padStart(2, '0');
+    const ymNow = now.getFullYear() + '-' + p2x(now.getMonth() + 1);
+    const m0 = S.months[mkey(w.id, ymNow)] || blank(w.id, ymNow); const a = calcola(w, m0).agg;
+    const h = (m) => fmtHM(m) || '0:00'; const st = a.stFerMin + a.stFestMin;
+    const shifts = [];
+    for (let k = 0; k < 21; k++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+      const ym = d.getFullYear() + '-' + p2x(d.getMonth() + 1); const mm = S.months[mkey(w.id, ym)]; const x = mm && mm.giorni && mm.giorni[String(d.getDate())];
+      if (!x || !x.t) continue;
+      shifts.push({ d: ym + '-' + p2x(d.getDate()), lab: DS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()], t: TLONG[x.t] || '', r: x.t === 'L' ? (x.or || '') : '', pz: x.t === 'L' ? (x.pz || '') : '', h: x.t === 'L' ? (fmtHM((x.o || 0) + (x.s || 0)) || '') : '', sv: !!x.sv, n: !!x.n });
+    }
+    return { ym: MESI[d0(now)] + ' ' + now.getFullYear(), ymk: ymNow, nome: w.nome, upd: Date.now(),
+      stats: [String(a.lav), h(a.ordMin + st), h(a.ordMin), h(st), h(a.stFerMin), h(a.stFestMin), String(a.notte), String(a.festLav), String(a.riposoNG), String(a.permL), String(a.sup), String(a.MA + a.PE)], shifts };
+  }
+  const d0 = (d) => d.getMonth();
+  let wgT = null;
+  function pushWidget() {
+    clearTimeout(wgT);
+    wgT = setTimeout(() => {
+      try { const c = CAP(); if (!c || !c.WidgetBridge) return; const dt = widgetData(); if (dt) c.WidgetBridge.update({ data: JSON.stringify(dt) }); } catch (e) { /* ok */ }
+    }, 700);
+  }
   function showExit() {
     S.dayG = null; S.exitOpen = true;
     $('#modalbox').innerHTML = '<h3>Uscire dall’app?</h3><p class="hint">Le modifiche sono già salvate.</p><div class="row-actions"><button class="btn" type="button" id="exit-no">Resta</button><button class="btn danger" type="button" id="exit-yes">Esci</button></div>';
@@ -2682,7 +2731,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       const sp = $('#splash'); if (!sp) return;
       const out = () => { if (sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; }, 600); };
       sp.addEventListener('click', out);
-      setTimeout(out, REDUCE() ? 900 : 3000);
+      setTimeout(out, REDUCE() ? 900 : 5800);
     })();
     const flushNow = () => P.flushNow();
     window.addEventListener('pagehide', flushNow);
@@ -2708,7 +2757,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     }
     Object.keys(S.workers).forEach((id) => { const w0 = S.workers[id]; if (w0 && w0.turno && !w0.turno.v2) { w0.turno.ord = '7:15'; w0.turno.str = ''; w0.turno.v2 = 1; P.save('workers', id); } });
     S.ready = true; setStatus(); P.refreshStatus(); renderView('enter');
-    initBack(); initFullscreen();
+    initBack(); initFullscreen(); pushWidget();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushWidget(); });
     (async () => {
       try {
         const sm = window.claude && window.claude.use ? await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(() => r(null), 12000))]) : null;

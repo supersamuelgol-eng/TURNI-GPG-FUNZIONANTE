@@ -21,3 +21,10 @@ Note
   i dati si mantengono; disinstallando l'app si perdono (fai un Backup
   dalla sezione Parametri prima).
 - Per aggiornare l'app: sostituisci i file in www/ e il workflow ricrea l'APK.
+
+Widget (solo APK)
+- Tieni premuto sulla schermata Home > Widget > TURNI GPG, poi scegli
+  "Riepilogo mese" oppure "Turni di oggi".
+- Si aggiornano quando salvi un turno e ogni 30 minuti circa.
+- Il riepilogo mostra il mese in corso; "Turni di oggi" mostra oggi e i
+  prossimi turni già salvati.
