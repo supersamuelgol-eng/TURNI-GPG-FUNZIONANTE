@@ -1,4 +1,4 @@
-# Aggiunge a TURNI GPG: "Apri con" per i PDF e i due widget
+# Aggiunge a Turni GpG: "Apri con" per i PDF e i due widget
 p = 'android/app/src/main/AndroidManifest.xml'
 s = open(p, encoding='utf-8').read()
 flt = '''
@@ -14,13 +14,13 @@ flt = '''
             </intent-filter>
 '''
 rec = '''
-        <receiver android:name=".SummaryWidget" android:exported="false" android:label="TURNI GPG - Riepilogo mese">
+        <receiver android:name=".SummaryWidget" android:exported="false" android:label="Turni GpG - Riepilogo mese">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/summary_widget_info" />
         </receiver>
-        <receiver android:name=".ShiftsWidget" android:exported="false" android:label="TURNI GPG - Turni di oggi">
+        <receiver android:name=".ShiftsWidget" android:exported="false" android:label="Turni GpG - Turni di oggi">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

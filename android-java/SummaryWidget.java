@@ -22,12 +22,12 @@ public class SummaryWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_summary);
         JSONObject d = WidgetData.load(c);
-        String head = "TURNI GPG";
+        String head = "Turni GpG";
         String[] vals = new String[12];
         for (int i = 0; i < 12; i++) vals[i] = "-";
         try {
             if (d != null) {
-                head = "TURNI GPG  \u00b7  " + d.optString("ym", "").toUpperCase();
+                head = "Turni GpG  \u00b7  " + d.optString("ym", "").toUpperCase();
                 String ymk = d.optString("ymk", "");
                 String now = WidgetData.todayIso().substring(0, 7);
                 if (ymk.equals(now)) {
