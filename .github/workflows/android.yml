@@ -1,1 +1,50 @@
+name: Crea APK Android
 
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Controlla i file
+        run: |
+          ls -la
+          ls -la www
+          cat package.json
+
+      - name: Installa dipendenze
+        run: npm install --no-audit --no-fund
+
+      - name: Crea progetto Android
+        run: npx cap add android
+
+      - name: Genera icone (se fallisce usa quelle predefinite)
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor "#131417" --iconBackgroundColorDark "#131417"
+
+      - name: Sincronizza app web
+        run: npx cap sync android
+
+      - name: Compila APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Salva APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TURNI-GPG-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
