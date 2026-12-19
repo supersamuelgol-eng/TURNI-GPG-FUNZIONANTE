@@ -24,7 +24,7 @@ Note
 
 Widget (solo APK)
 - Tieni premuto sulla schermata Home > Widget > TURNI GPG, poi scegli
-  "Riepilogo mese" oppure "Turni di oggi".
+  "Riepilogo mese" , "Turni di oggi" (grande) oppure "Oggi 2x1" e "Oggi 2x2".
 - Si aggiornano quando salvi un turno e ogni 30 minuti circa.
 - Il riepilogo mostra il mese in corso; "Turni di oggi" mostra oggi e i
   prossimi turni già salvati.

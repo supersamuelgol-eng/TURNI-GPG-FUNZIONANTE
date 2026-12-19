@@ -5,8 +5,8 @@
   <ImageView android:id="@+id/w_line" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_26" android:importantForAccessibility="no" />
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="9dp">
     <TextView android:id="@+id/sum_head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.55" android:gravity="center_vertical" android:text="Turni GpG" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:paddingLeft="4dp" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="13sp" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -14,7 +14,7 @@
           <TextView android:id="@+id/s1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -23,8 +23,8 @@
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -32,7 +32,7 @@
           <TextView android:id="@+id/s3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -41,8 +41,8 @@
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -50,7 +50,7 @@
           <TextView android:id="@+id/s5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -59,8 +59,8 @@
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -68,7 +68,7 @@
           <TextView android:id="@+id/s7" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -77,8 +77,8 @@
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -86,7 +86,7 @@
           <TextView android:id="@+id/s9" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -95,8 +95,8 @@
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+    <LinearLayout android:id="@+id/sr6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/tile11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">
@@ -104,7 +104,7 @@
           <TextView android:id="@+id/s11" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="top" android:text="-" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="1sp" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="22sp" />
         </LinearLayout>
       </FrameLayout>
-      <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
+      <FrameLayout android:id="@+id/tile12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp">
         <ImageView android:id="@+id/t_bg12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_fill_14" android:importantForAccessibility="no" />
         <ImageView android:id="@+id/t_ln12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_14" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="9dp" android:paddingRight="5dp" android:paddingTop="3dp" android:paddingBottom="3dp">

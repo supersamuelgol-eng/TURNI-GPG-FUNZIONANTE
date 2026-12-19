@@ -20,6 +20,18 @@ rec = '''
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/summary_widget_info" />
         </receiver>
+        <receiver android:name=".Shifts2x1Widget" android:exported="false" android:label="Turni GpG - Oggi 2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/shifts2x1_widget_info" />
+        </receiver>
+        <receiver android:name=".Shifts2x2Widget" android:exported="false" android:label="Turni GpG - Oggi 2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/shifts2x2_widget_info" />
+        </receiver>
         <receiver android:name=".ShiftsWidget" android:exported="false" android:label="Turni GpG - Turni di oggi">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -47,7 +47,11 @@ public class WidgetData {
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] a = m.getAppWidgetIds(new ComponentName(c, SummaryWidget.class));
-        for (int id : a) m.updateAppWidget(id, SummaryWidget.build(c));
+        for (int id : a) m.updateAppWidget(id, SummaryWidget.build(c, m.getAppWidgetOptions(id)));
+        int[] s1 = m.getAppWidgetIds(new ComponentName(c, Shifts2x1Widget.class));
+        for (int id : s1) m.updateAppWidget(id, ShiftsCompact.build(c, false));
+        int[] s2 = m.getAppWidgetIds(new ComponentName(c, Shifts2x2Widget.class));
+        for (int id : s2) m.updateAppWidget(id, ShiftsCompact.build(c, true));
         int[] b = m.getAppWidgetIds(new ComponentName(c, ShiftsWidget.class));
         for (int id : b) m.updateAppWidget(id, ShiftsWidget.build(c));
     }
