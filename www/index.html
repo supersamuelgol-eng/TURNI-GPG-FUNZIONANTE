@@ -658,6 +658,13 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
 .sg .sgh { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .sg input[aria-invalid="true"] { border-color: var(--bad, #e5534b); }
 .sgs > .btn { align-self: flex-start; }
+.bk-opts { display: flex; flex-direction: column; gap: 8px; }
+.bk-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.bk-opt input { margin-top: 3px; }
+.bk-opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bk-opt small { color: var(--muted); font-size: 12px; }
+.bk-copy { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+#bk { width: 100%; min-height: 90px; }
 </style>
 
 <div class="wrap">
@@ -2329,14 +2336,112 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     addWorker(w);
   }
 
-  function openBackup() {
-    const box = $('#modalbox'); const data = JSON.stringify({ workers: S.workers, months: S.months });
-    box.innerHTML = `<h3>Backup e ripristino</h3><p class="lead">Copia il testo e conservalo: contiene tutti i lavoratori e i turni. Per ripristinare, incolla un backup nella casella e premi «Importa» (i dati con lo stesso identificativo vengono sostituiti).</p>
-      <textarea id="bk" spellcheck="false">${esc(data)}</textarea><div id="bk-msg"></div>
-      <div class="row-actions"><button class="btn" type="button" id="bk-copy">Copia</button><button class="btn primary" type="button" id="bk-imp">Importa</button><button class="btn ghost" type="button" id="bk-close">Chiudi</button></div>`;
+  // ---------- backup e ripristino (file JSON) ----------
+  const BK_CFG = 'turnario:bkauto'; const BK_COPIES = 'turnario:autobk';
+  const bkCfg = () => { try { return Object.assign({ mode: 'off', last: '', snooze: '' }, JSON.parse(localStorage.getItem(BK_CFG) || '{}')); } catch (e) { return { mode: 'off', last: '', snooze: '' }; } };
+  const bkSetCfg = (c) => { try { localStorage.setItem(BK_CFG, JSON.stringify(c)); } catch (e) { /* ok */ } };
+  const bkCopies = () => { try { const a = JSON.parse(localStorage.getItem(BK_COPIES) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const monthNow = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0'); };
+  const dayIt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+  function bkBuild() { return JSON.stringify({ app: 'TurniGpG', v: 2, date: new Date().toISOString(), workers: S.workers, months: S.months, look: S.look }); }
+  function bkPushCopy(label) {
+    const a = bkCopies(); a.unshift({ d: new Date().toISOString(), n: label || 'Copia automatica', s: bkBuild() });
+    while (a.length > 3) a.pop();
+    for (;;) { try { localStorage.setItem(BK_COPIES, JSON.stringify(a)); return true; } catch (e) { if (a.length <= 1) return false; a.pop(); } }
+  }
+  const BAD = { __proto__: 1, constructor: 1, prototype: 1 };
+  function bkParse(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { err: 'Il file non è un backup valido: non riesco a leggerlo.' }; }
+    if (!o || typeof o !== 'object' || !o.workers || typeof o.workers !== 'object' || Array.isArray(o.workers)) return { err: 'Il file non è un backup di Turni GpG.' };
+    if (o.app && o.app !== 'TurniGpG') return { err: 'Il file non è un backup di Turni GpG.' };
+    if (o.v && o.v > 2) return { err: 'Questo backup è stato creato da una versione più recente dell’app.' };
+    const months = o.months && typeof o.months === 'object' && !Array.isArray(o.months) ? o.months : {};
+    const W = {}; const M = {};
+    for (const id of Object.keys(o.workers)) { const w = o.workers[id]; if (BAD[id] || !w || typeof w !== 'object' || typeof w.nome !== 'string' || !w.turno || typeof w.turno !== 'object') return { err: 'Il backup è danneggiato (lavoratore non valido).' }; W[id] = w; }
+    for (const k of Object.keys(months)) { const m = months[k]; if (BAD[k] || !m || typeof m !== 'object' || typeof m.ym !== 'string' || !/^\d{4}-\d{2}$/.test(m.ym) || !m.giorni || typeof m.giorni !== 'object') return { err: 'Il backup è danneggiato (mese non valido).' }; M[k] = m; }
+    if (!Object.keys(W).length) return { err: 'Il backup non contiene lavoratori.' };
+    return { workers: W, months: M, look: o.look && typeof o.look === 'object' ? o.look : null, date: o.date || '', mode: 'merge' };
+  }
+  function renderBackup() {
+    const box = $('#modalbox'); const c = bkCfg(); const copies = bkCopies(); const p = S.bkp;
+    const nW = Object.keys(S.workers).length; const nM = Object.keys(S.months).length;
+    let h = `<h3>Backup e ripristino</h3>`;
+    if (p) {
+      const nw = Object.keys(p.workers).length; const nm = Object.keys(p.months).length; const conf = S.bkConfirm && p.mode === 'replace';
+      h += `<p class="lead">Backup ${p.date ? 'del ' + esc(dayIt(p.date)) : ''}: <b>${nw}</b> ${nw === 1 ? 'lavoratore' : 'lavoratori'} e <b>${nm}</b> ${nm === 1 ? 'mese' : 'mesi'} di turni.</p>
+        <div class="bk-opts" role="radiogroup" aria-label="Modalità di ripristino">
+          <label class="bk-opt"><input type="radio" name="bkmode" value="merge"${p.mode === 'merge' ? ' checked' : ''}><span><b>Unisci</b><small>Aggiunge lavoratori, mesi e giorni che mancano. Quello che c’è già non viene toccato.</small></span></label>
+          <label class="bk-opt"><input type="radio" name="bkmode" value="replace"${p.mode === 'replace' ? ' checked' : ''}><span><b>Sostituisci tutto</b><small>Cancella i dati attuali e usa solo quelli del backup (tema compreso). Prima viene salvata una copia di sicurezza.</small></span></label>
+        </div>
+        ${conf ? `<div class="msg">Stai per cancellare i dati attuali (${nW} ${nW === 1 ? 'lavoratore' : 'lavoratori'}, ${nM} ${nM === 1 ? 'mese' : 'mesi'}). Premi ancora per confermare.</div>` : ''}<div id="bk-msg"></div>
+        <div class="row-actions"><button class="btn ${p.mode === 'replace' ? 'danger' : 'primary'}" type="button" id="bk-apply">${conf ? 'Conferma: sostituisci tutto' : 'Ripristina'}</button><button class="btn ghost" type="button" id="bk-cancel">Annulla</button></div>`;
+      box.innerHTML = h; return;
+    }
+    h += `<p class="lead">Salva un file di backup con tutti i lavoratori, i turni e il tema. Per ripristinarlo scegli il file: l’app lo controlla e ti mostra cosa contiene prima di applicarlo.</p>
+      <p class="hint">Ora nell’app: ${nW} ${nW === 1 ? 'lavoratore' : 'lavoratori'}, ${nM} ${nM === 1 ? 'mese' : 'mesi'} di turni.${c.last ? ' Ultimo backup: ' + esc(c.last) + '.' : ''}</p>
+      <div class="row-actions"><button class="btn primary" type="button" id="bk-export">Esporta backup</button><button class="btn" type="button" id="bk-pick">Importa da file</button><input type="file" id="bk-file" accept=".json,application/json,text/plain,application/octet-stream" hidden></div><div id="bk-msg"></div>
+      <div class="lk-sec"><div class="lk-t">Backup mensile</div>
+        <div class="seg s3" role="radiogroup" aria-label="Backup mensile">${[['off', 'Nessuno'], ['remind', 'Promemoria'], ['auto', 'Copia automatica']].map((x) => `<button type="button" role="radio" aria-checked="${c.mode === x[0]}" data-bkm="${x[0]}">${x[1]}</button>`).join('')}</div>
+        <p class="hint">${c.mode === 'remind' ? 'Una volta al mese, aprendo l’app, ti chiedo di salvare il file di backup.' : c.mode === 'auto' ? 'Una volta al mese l’app tiene da sola una copia interna (le ultime 3). Se disinstalli l’app le copie si perdono: ogni tanto salva anche il file.' : 'Nessun promemoria né copia automatica.'}</p></div>
+      ${copies.length ? `<div class="lk-sec"><div class="lk-t">Copie interne</div>${copies.map((x, i) => `<div class="bk-copy"><span>${esc(dayIt(x.d))} · ${esc(x.n || 'Copia')}</span><button class="btn small" type="button" data-bkr="${i}">Ripristina</button></div>`).join('')}</div>` : ''}
+      <details class="panel"><summary>Backup come testo (avanzato)</summary><p class="hint">Copia il testo per conservarlo o incolla un backup e premi «Importa».</p><textarea id="bk" spellcheck="false"></textarea>
+        <div class="row-actions"><button class="btn" type="button" id="bk-copy">Copia</button><button class="btn" type="button" id="bk-imp">Importa</button></div></details>
+      <div class="row-actions"><button class="btn ghost" type="button" id="bk-close">Chiudi</button></div>`;
+    box.innerHTML = h;
+    const det = box.querySelector('details'); if (det) det.addEventListener('toggle', () => { const ta = $('#bk'); if (det.open && ta && !ta.value) ta.value = bkBuild(); });
+  }
+  function openBackup() { S.bkp = null; S.bkConfirm = false; renderBackup(); showModal(); }
+  function backupMsg(t, ok) { const m = $('#bk-msg'); if (m) m.innerHTML = `<div class="msg${ok ? ' ok' : ''}">${esc(t)}</div>`; else toast(t, !ok); }
+  async function bkExport(fromReminder) {
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (!dl) { backupMsg('Il salvataggio di file non è disponibile qui: usa il backup come testo.'); return; }
+      const d = new Date(); const nm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      await dl.save({ filename: 'Turni-GpG-backup-' + nm + '.json', data: new Blob([bkBuild()], { type: 'application/json' }) });
+      const c = bkCfg(); c.last = dayIt(d.toISOString()); c.snooze = ''; c.lm = monthNow(); bkSetCfg(c);
+      toast('Backup salvato'); if (fromReminder) closeModal(); else renderBackup();
+    } catch (e) {
+      const cd = e && e.code; backupMsg(cd === 'declined' ? 'Salvataggio annullato.' : 'Non sono riuscito a salvare il file (' + (cd || (e && e.message) || 'errore') + ').');
+    }
+  }
+  function bkStart(text) {
+    const r = bkParse(text); if (r.err) { backupMsg(r.err); return; }
+    S.bkp = r; S.bkConfirm = false; renderBackup();
+  }
+  function bkApply() {
+    const o = S.bkp; if (!o) return;
+    if (o.mode === 'replace' && !S.bkConfirm) { S.bkConfirm = true; renderBackup(); return; }
+    let add = 0;
+    if (o.mode === 'replace') {
+      bkPushCopy('Prima del ripristino');
+      Object.keys(S.months).forEach((k) => { if (!o.months[k]) { delete S.months[k]; P.save('months', k); } });
+      Object.keys(S.workers).forEach((id) => { if (!o.workers[id]) { delete S.workers[id]; P.save('workers', id); } });
+      Object.keys(o.workers).forEach((id) => { S.workers[id] = o.workers[id]; });
+      Object.keys(o.months).forEach((k) => { S.months[k] = o.months[k]; });
+      if (o.look) { S.look = cleanLook(o.look); applyLook(); saveLook(); }
+    } else {
+      Object.keys(o.workers).forEach((id) => { if (!S.workers[id]) { S.workers[id] = o.workers[id]; add++; } });
+      Object.keys(o.months).forEach((k) => {
+        const cur = S.months[k];
+        if (!cur) { S.months[k] = o.months[k]; add++; return; }
+        Object.keys(o.months[k].giorni).forEach((g) => { if (!cur.giorni[g]) { cur.giorni[g] = o.months[k].giorni[g]; add++; } });
+      });
+    }
+    P.saveAll();
+    if (!S.wid || !S.workers[S.wid]) S.wid = Object.keys(S.workers).sort((a, b) => S.workers[a].nome.localeCompare(S.workers[b].nome, 'it'))[0] || null;
+    S.bkp = null; S.bkConfirm = false; closeModal(); renderView(); pushWidget();
+    toast(o.mode === 'replace' ? 'Backup ripristinato' : (add ? 'Backup unito: aggiunti ' + add + ' elementi' : 'Backup unito: non c’era nulla da aggiungere'));
+  }
+  function bkAuto() {
+    const c = bkCfg(); if (c.mode === 'off' || !Object.keys(S.workers).length) return;
+    const cur = monthNow(); if (c.lm === cur) return;
+    if (c.mode === 'auto') { if (bkPushCopy('Copia automatica')) { c.lm = cur; c.last = dayIt(new Date().toISOString()); bkSetCfg(c); toast('Copia automatica mensile creata'); } return; }
+    const td = new Date().toISOString().slice(0, 10); if (c.snooze && c.snooze >= td) return;
+    if (!$('#modal').hidden) return;
+    $('#modalbox').innerHTML = `<h3>Backup mensile</h3><p class="lead">Questo mese non hai ancora salvato un backup. Salva il file e conservalo (Drive, WhatsApp, email): ti serve se cambi telefono o reinstalli l’app.</p><div id="bk-msg"></div>
+      <div class="row-actions"><button class="btn primary" type="button" id="bk-export-r">Salva backup</button><button class="btn ghost" type="button" id="bk-later">Più tardi</button></div>`;
     showModal();
   }
-  function backupMsg(t, ok) { $('#bk-msg').innerHTML = `<div class="msg${ok ? ' ok' : ''}">${esc(t)}</div>`; }
 
   function onChangeBound(el, live) {
     const t = el.dataset.t;
@@ -2384,6 +2489,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (b.dataset.rmpf != null) { const f = S.pay.files.splice(+b.dataset.rmpf, 1)[0]; if (f && f.url) URL.revokeObjectURL(f.url); refreshPay(); return; }
     if (b.dataset.rmf != null) { const f = S.imp.files.splice(+b.dataset.rmf, 1)[0]; if (f && f.url) URL.revokeObjectURL(f.url); refreshImp(); return; }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); getPath(w, k).splice(+i, 1); saveW(); renderView(); return; }
+    if (b.dataset.bkm) { const c = bkCfg(); c.mode = b.dataset.bkm; if (c.mode === 'auto' && c.lm !== monthNow() && Object.keys(S.workers).length && bkPushCopy('Copia automatica')) { c.lm = monthNow(); c.last = dayIt(new Date().toISOString()); } bkSetCfg(c); renderBackup(); return; }
+    if (b.dataset.bkr != null && b.dataset.bkr !== '') { const x = bkCopies()[+b.dataset.bkr]; if (x) bkStart(x.s); return; }
     if (b.dataset.sgdel != null && b.dataset.sgdel !== '') { delSeg(+b.dataset.sgdel); return; }
     if (b.dataset.mdel) { const [k, i] = b.dataset.mdel.split(':'); editM()[k].splice(+i, 1); saveM(); renderView(); return; }
     if (b.dataset.reset != null) {
@@ -2435,6 +2542,12 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       case 'imp-clear': S.imp.files.forEach((f) => f.url && URL.revokeObjectURL(f.url)); S.imp.files = []; S.imp.rows = null; S.imp.msg = ''; S.imp.err = ''; refreshImp(); break;
       case 'imp-apply': applyImport(); break;
       case 'bk-close': closeModal(); break;
+      case 'bk-export': bkExport(false); break;
+      case 'bk-export-r': bkExport(true); break;
+      case 'bk-later': { const c = bkCfg(); const d = new Date(Date.now() + 3 * 864e5); c.snooze = d.toISOString().slice(0, 10); bkSetCfg(c); closeModal(); break; }
+      case 'bk-pick': { const f = $('#bk-file'); if (f) f.click(); break; }
+      case 'bk-apply': bkApply(); break;
+      case 'bk-cancel': S.bkp = null; S.bkConfirm = false; renderBackup(); break;
       case 'bk-copy': {
         const ta = $('#bk'); ta.select();
         (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => backupMsg('Copiato negli appunti.', true), () => backupMsg('Copia non riuscita: il testo è selezionato, usa «Copia» del sistema.'));
@@ -2442,10 +2555,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       }
       case 'bk-imp':
         try {
-          const o = JSON.parse($('#bk').value); if (!o || typeof o.workers !== 'object') throw new Error('x');
-          Object.assign(S.workers, o.workers); Object.assign(S.months, o.months || {});
-          P.saveAll(); S.wid = S.wid && S.workers[S.wid] ? S.wid : Object.keys(S.workers)[0] || null;
-          backupMsg('Importati ' + Object.keys(o.workers).length + ' lavoratori.', true); renderView();
+          bkStart($('#bk').value);
         } catch (err) { backupMsg('Il testo incollato non è un backup valido.'); }
         break;
     }
@@ -2480,6 +2590,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); else onClick(e); });
     $('#modal').addEventListener('change', (e) => {
       if (e.target.dataset.pdf) { S.pdf[e.target.dataset.pdf] = e.target.checked; return; }
+      if (e.target.id === 'bk-file') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) f.text().then(bkStart, () => backupMsg('Non riesco a leggere il file.')); return; }
+      if (e.target.name === 'bkmode' && S.bkp) { S.bkp.mode = e.target.value; S.bkConfirm = false; renderBackup(); return; }
       if (e.target.dataset.sg) { onSgChange(e.target); return; }
       if (!e.target.dataset.md) return;
       if (e.target.type === 'checkbox') { const l = e.target.closest('.chip'); if (l) { l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); } }
@@ -3002,6 +3114,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     Object.keys(S.workers).forEach((id) => { const w0 = S.workers[id]; if (w0 && w0.turno && !w0.turno.v2) { w0.turno.ord = '7:15'; w0.turno.str = ''; w0.turno.v2 = 1; P.save('workers', id); } });
     S.ready = true; setStatus(); P.refreshStatus(); renderView('enter');
     initBack(); initFullscreen(); pushWidget();
+    setTimeout(bkAuto, REDUCE() ? 2500 : 6600);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushWidget(); });
     (async () => {
       try {
