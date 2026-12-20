@@ -32,6 +32,7 @@ rec = '''
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/shifts2x2_widget_info" />
         </receiver>
+        <service android:name=".ShiftsService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <receiver android:name=".ShiftsWidget" android:exported="false" android:label="Turni GpG - Turni di oggi">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -24,6 +24,7 @@ public class ShiftsCompact {
         String sub = "";
         String next = "";
         String nextDay = "";
+        int lines = 1;
         try {
             if (d != null) {
                 JSONArray a = d.getJSONArray("shifts");
@@ -35,6 +36,8 @@ public class ShiftsCompact {
                         dayLab = "OGGI  \u00b7  " + s.optString("lab", "").toUpperCase();
                         main = ShiftsWidget.mainText(s);
                         sub = s.optString("pz", "");
+                        String[] ln = WidgetData.lines(s);
+                        if (ln.length > 1) { main = WidgetData.join(ln); sub = ""; lines = ln.length; }
                         String h = s.optString("h", "");
                         if (h.length() > 0) dayLab = dayLab + "  \u00b7  " + h;
                     } else if (iso.compareTo(today) > 0 && next.length() == 0) {
@@ -49,6 +52,7 @@ public class ShiftsCompact {
         v.setTextViewText(R.id.today_day, dayLab);
         v.setTextColor(R.id.today_day, accent);
         v.setTextViewText(R.id.today_main, main);
+        if (lines > 1) v.setInt(R.id.today_main, "setMaxLines", Math.min(lines, 4));
         v.setTextColor(R.id.today_main, ink);
         if (big) {
             v.setTextViewText(R.id.today_sub, sub);

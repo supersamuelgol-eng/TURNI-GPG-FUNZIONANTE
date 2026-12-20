@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/it_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="top" android:paddingTop="4dp" android:paddingBottom="4dp" android:paddingLeft="4dp" android:paddingRight="4dp">
+  <TextView android:id="@+id/it_d" android:layout_width="76dp" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:maxLines="2" />
+  <TextView android:id="@+id/it_t" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="12sp" android:lineSpacingExtra="2dp" android:paddingRight="6dp" />
+  <TextView android:id="@+id/it_h" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" />
+</LinearLayout>

@@ -1546,7 +1546,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'it'));
   }
   const pzList = () => '';
-  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\bvia\s+enzo\s+ferrari\b[\s,.]*(snc\b)?[\s,.]*(bari\b)?[\s,.]*(70128\b)?[\s,.]*(\(?\bba\b\)?)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
+  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\b(?:via|viale)\s+(?:enzo|e\.?)\s*ferrari\b[\s,.]*(?:s\.?n\.?c?\.?(?=[\s,.]|$))?[\s,.]*(?:bari\b)?[\s,.]*(?:70\d{3}\b)?[\s,.]*(?:\(?\bba\b\)?)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
   const PZ_SEL = '[data-md="pz"], [data-f="pz"], [data-sg="pz"], #fill-pz';
   const pzPop = { el: null, input: null };
   function pzClose() { if (pzPop.el) { pzPop.el.remove(); pzPop.el = null; } pzPop.input = null; }
@@ -1613,7 +1613,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     if (!Array.isArray(d.sg)) d.sg = segsOf(d);
     if (!d.sg.length) d.sg.push({ pz: '', or: '' });
     const x = d.sg[i]; if (!x) return false; val = String(val || '').trim();
-    if (f === 'pz') { val = val.slice(0, 80); const old = x.pz; if (val === old) return false; x.pz = val; recalcSegs(d, w, false); if (val && svFromPz(val)) d.sv = true; saveM(); return true; }
+    if (f === 'pz') { val = cleanPz(val).slice(0, 80); const old = x.pz; if (val === old) return false; x.pz = val; recalcSegs(d, w, false); if (val && svFromPz(val)) d.sv = true; saveM(); return true; }
     if (!val) { if (!x.or) return false; x.or = ''; recalcSegs(d, w, true); saveM(); return true; }
     const r = parseRange(val); if (!r) { S.orBad = { i, raw: val }; return false; }
     const nv = fmtRange(r); if (nv === x.or) return false;
@@ -1738,7 +1738,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
           }
         }
       }
-      else if (f === 'pz') { const v = el.value.trim().slice(0, 80); const old = d.pz || ''; if (v) d.pz = v; else delete d.pz; if (v && v !== old && svFromPz(v)) d.sv = true; }
+      else if (f === 'pz') { const v = cleanPz(el.value).slice(0, 80); const old = d.pz || ''; if (v) d.pz = v; else delete d.pz; if (v && v !== old && svFromPz(v)) d.sv = true; }
       else if (f === 'f') { const auto = E.infoGiorno(S.ym, g, w.patrono).festivoAuto; if (el.checked === auto) delete d.f; else d.f = el.checked; }
       else d[f] = el.checked;
     }
@@ -2518,11 +2518,11 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const th = widgetTheme();
     const h = (m) => fmtHM(m) || '0:00'; const st = a.stFerMin + a.stFestMin;
     const shifts = [];
-    for (let k = 0; k < 21; k++) {
+    for (let k = 0; k < 40; k++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
       const ym = d.getFullYear() + '-' + p2x(d.getMonth() + 1); const mm = S.months[mkey(w.id, ym)]; const x = mm && mm.giorni && mm.giorni[String(d.getDate())];
       if (!x || !x.t) continue;
-      shifts.push({ d: ym + '-' + p2x(d.getDate()), lab: DS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()], t: TLONG[x.t] || '', r: x.t === 'L' ? (x.or || '') : '', pz: x.t === 'L' ? (x.pz || '') : '', h: x.t === 'L' ? (fmtHM((x.o || 0) + (x.s || 0)) || '') : '', sv: !!x.sv, n: !!x.n });
+      shifts.push({ d: ym + '-' + p2x(d.getDate()), lab: DS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()], t: TLONG[x.t] || '', r: x.t === 'L' ? (x.or || '') : '', pz: x.t === 'L' ? (x.pz || '') : '', sg: x.t === 'L' ? segsOf(x).map((q) => ({ r: q.or, pz: q.pz })) : [], h: x.t === 'L' ? (fmtHM((x.o || 0) + (x.s || 0)) || '') : '', sv: !!x.sv, n: !!x.n });
     }
     return { ym: MESI[d0(now)] + ' ' + now.getFullYear(), ymk: ymNow, th, nome: w.nome, upd: Date.now(),
       stats: [String(a.lav), h(a.ordMin + st), h(a.ordMin), h(st), h(a.stFerMin), h(a.stFestMin), String(a.notte), String(a.festLav), String(a.riposoNG), String(a.permL), String(a.sup), String(a.MA + a.PE)], shifts };
