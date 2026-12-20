@@ -653,6 +653,11 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
 .st-pv { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .st-bar { height: 9px; border-radius: 6px; background: var(--surface2); overflow: hidden; }
 .st-bar b { display: block; height: 100%; border-radius: 6px; }
+.sgs { display: flex; flex-direction: column; gap: 10px; }
+.sg { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
+.sg .sgh { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.sg input[aria-invalid="true"] { border-color: var(--bad, #e5534b); }
+.sgs > .btn { align-self: flex-start; }
 </style>
 
 <div class="wrap">
@@ -808,7 +813,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       const inf = infoGiorno(mese.ym, g, w.patrono);
       const fest = d && typeof d.f === 'boolean' ? d.f : inf.festivoAuto;
       const row = { g, ...inf, festivo: fest, t: d ? d.t : '', o: d ? d.o || 0 : 0, s: d ? d.s || 0 : 0,
-        r: !!(d && d.r), p: !!(d && d.p), nt: !!(d && d.n), sv: !!(d && d.sv), pz: d && d.pz ? String(d.pz) : '', or: d && d.or ? String(d.or) : '' };
+        r: !!(d && d.r), p: !!(d && d.p), nt: !!(d && d.n), sv: !!(d && d.sv), pz: d && d.pz ? String(d.pz) : '', or: d && d.or ? String(d.or) : '', sg: d && Array.isArray(d.sg) && d.sg.length > 1 ? d.sg : null };
       a.giorni.push(row);
       if (!d || !d.t) continue;
       if (d.t === 'L') {
@@ -1261,9 +1266,29 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return out;
   }
   const hm = (a, b) => { const h = +a; const m = +b; return h >= 0 && h < 24 && m >= 0 && m < 60 ? h * 60 + m : null; };
-  function night(s, dur) {
-    for (let t = 0; t < dur; t += 15) { const m = (s + t) % 1440; if (m >= 1320 || m < 360) return true; }
-    return false;
+  // Turno notturno: inizia dalle 17:00 in poi e termina tra le 04:00 e le 06:00.
+  const nightRule = (start, end) => start != null && end != null && start >= 1020 && end >= 240 && end <= 360;
+  // Una riga di servizio (orario inizio/fine + colonne tipologia, cliente, obiettivo).
+  function segment(l, tm, F, colu) {
+    const start = hm(tm[1], tm[2]); const end = hm(tm[3], tm[4]);
+    if (start == null || end == null) return null;
+    let dur = (end - start + 1440) % 1440; if (!dur) dur = 1440;
+    const sg = { start, end, dur, pz: '', tip: '', cli: '', obi: '' };
+    const tail = tm[5];
+    if (colu) {
+      const tol = 1.5 * colu.h; const c = { tip: [], cli: [], obi: [] };
+      l.items.forEach((x) => {
+        if (x.u >= colu.u.obi - tol) c.obi.push(x.s); else if (x.u >= colu.u.cli - tol) c.cli.push(x.s); else if (x.u >= colu.u.tip - tol) c.tip.push(x.s);
+      });
+      sg.tip = c.tip.join(' '); sg.cli = c.cli.join(' '); sg.obi = c.obi.join(' ');
+    }
+    if (!sg.obi && F) { sg.tip = F[4]; sg.cli = F[5]; sg.obi = F[6]; }
+    if (!sg.obi) { // senza colonne: l'obiettivo segue il cliente, che termina con «SPA»
+      const sp = tail.match(/^(.*?\bS\.?P\.?A\.?)\s+(.*)$/i);
+      sg.obi = sp ? sp[2] : tail;
+    }
+    sg.pz = (sg.cli ? sg.cli + ' - ' : '') + sg.obi;
+    return sg;
   }
   // Restituisce { rows:[{ym,g,dow,t,start,end,dur,pz,tip,cli,obi}], period, worker }
   function parse(ls) {
@@ -1278,43 +1303,41 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       const pm = l.text.match(/PERIODO:?\s*(\d{2}\/\d{2}\/\d{2,4})\s*-\s*(\d{2}\/\d{2}\/\d{2,4})/i); if (pm) out.period = pm[1] + ' - ' + pm[2];
       const dm = l.text.match(/Dipendente:?\s*(.+?)(?:\s+Compagnia|$)/i); if (dm && !out.worker) out.worker = dm[1].trim();
     });
+    let last = null;
     ls.forEach((l) => {
       const m = l.text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s+(LUN|MAR|MER|GIO|VEN|SAB|DOM)\b\s*(.*)$/i);
-      if (!m) return;
+      if (!m) {
+        // riga di continuazione: stesso giorno, altra postazione (senza data)
+        const cm = l.text.match(/^(\d{1,2})[,.:](\d{2})\s+(\d{1,2})[,.:](\d{2})\s*(.*)$/);
+        if (cm && last && last.t === 'L') {
+          const sgm = segment(l, cm, null, colu);
+          if (sgm) {
+            last.sg.push(sgm); last.dur += sgm.dur; last.end = sgm.end;
+            const pzs = []; last.sg.forEach((x) => { if (x.pz && pzs.indexOf(x.pz) < 0) pzs.push(x.pz); }); last.pz = pzs.join(' + ');
+            last.night = nightRule(last.sg[0].start, sgm.end);
+          }
+        }
+        return;
+      }
       const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; const mo = +m[2]; const g = +m[1]; const dow = m[4].toUpperCase();
       if (mo < 1 || mo > 12 || g < 1 || g > 31) return;
       const F = l.fields || [];
-      const row = { ym: y + '-' + String(mo).padStart(2, '0'), g, dow, t: '', start: null, end: null, dur: 0, pz: '', tip: '', cli: '', obi: '' };
+      const row = { ym: y + '-' + String(mo).padStart(2, '0'), g, dow, t: '', start: null, end: null, dur: 0, pz: '', tip: '', cli: '', obi: '', sg: [] };
       const rest = m[5];
       const fieldsOk = F.length === 7 && /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(F[0]) && /^\d{1,2}[,.:]\d{2}$/.test(F[2]) && /^\d{1,2}[,.:]\d{2}$/.test(F[3]);
       const tm = rest.match(/^(\d{1,2})[,.:](\d{2})\s+(\d{1,2})[,.:](\d{2})\s*(.*)$/);
       if (tm) {
-        row.start = hm(tm[1], tm[2]); row.end = hm(tm[3], tm[4]);
-        if (row.start == null || row.end == null) return;
-        row.dur = (row.end - row.start + 1440) % 1440; if (!row.dur) row.dur = 1440;
-        row.t = 'L'; row.night = night(row.start, row.dur);
-        // colonne dalla riga di intestazione, se possibile
-        let tail = tm[5];
-        if (colu) {
-          const tol = 1.5 * colu.h; const c = { tip: [], cli: [], obi: [] };
-          l.items.forEach((x) => {
-            if (x.u >= colu.u.obi - tol) c.obi.push(x.s); else if (x.u >= colu.u.cli - tol) c.cli.push(x.s); else if (x.u >= colu.u.tip - tol) c.tip.push(x.s);
-          });
-          row.tip = c.tip.join(' '); row.cli = c.cli.join(' '); row.obi = c.obi.join(' ');
-        }
-        if (!row.obi && fieldsOk) { row.tip = F[4]; row.cli = F[5]; row.obi = F[6]; }
-        if (!row.obi) { // senza colonne: l'obiettivo segue il cliente, che termina con «SPA»
-          const sp = tail.match(/^(.*?\bS\.?P\.?A\.?)\s+(.*)$/i);
-          if (sp) row.obi = sp[2]; else row.obi = tail;
-        }
-        row.pz = (row.cli ? row.cli + ' - ' : '') + row.obi;
+        const sgm = segment(l, tm, fieldsOk ? F : null, colu);
+        if (!sgm) return;
+        row.sg.push(sgm); row.start = sgm.start; row.end = sgm.end; row.dur = sgm.dur; row.t = 'L';
+        row.tip = sgm.tip; row.cli = sgm.cli; row.obi = sgm.obi; row.pz = sgm.pz; row.night = nightRule(row.start, row.end);
       } else {
         const r = rest.toUpperCase();
         row.tip = rest;
         row.t = /RIPOS/.test(r) ? 'R' : /FERIE/.test(r) ? 'FE' : /MALATT|INFORTUN/.test(r) ? 'MA' : /PERMESS|ROL\b/.test(r) ? 'PE' : /ASSENZ/.test(r) ? 'AN' : '';
         if (!row.t) return;
       }
-      out.rows.push(row);
+      out.rows.push(row); last = row;
     });
     return out;
   }
@@ -1519,12 +1542,12 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   // ---------- POSTAZIONE ----------
   function postazioni() {
     const cnt = {};
-    Object.values(S.months).forEach((m) => { if (m.wid !== S.wid) return; Object.values(m.giorni || {}).forEach((d) => { if (d && d.pz) cnt[d.pz] = (cnt[d.pz] || 0) + 1; }); });
+    Object.values(S.months).forEach((m) => { if (m.wid !== S.wid) return; Object.values(m.giorni || {}).forEach((d) => { segsOf(d).forEach((x) => { if (x.pz) cnt[x.pz] = (cnt[x.pz] || 0) + 1; }); }); });
     return Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'it'));
   }
   const pzList = () => '';
   const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\bvia\s+enzo\s+ferrari\b[\s,.]*(snc\b)?[\s,.]*(bari\b)?[\s,.]*(70128\b)?[\s,.]*(\(?\bba\b\)?)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
-  const PZ_SEL = '[data-md="pz"], [data-f="pz"], #fill-pz';
+  const PZ_SEL = '[data-md="pz"], [data-f="pz"], [data-sg="pz"], #fill-pz';
   const pzPop = { el: null, input: null };
   function pzClose() { if (pzPop.el) { pzPop.el.remove(); pzPop.el = null; } pzPop.input = null; }
   function pzPick(v) {
@@ -1565,9 +1588,55 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   const p2 = (n) => String(n).padStart(2, '0');
   function fmtRange(r) { return p2(Math.floor(r.s / 60)) + ',' + p2(r.s % 60) + '-' + p2(Math.floor(r.e / 60)) + ',' + p2(r.e % 60); }
   const rangeDur = (r) => ((r.e - r.s + 1440) % 1440) || 1440;
-  function rangeNight(r) { const d = rangeDur(r); for (let k = 0; k < d; k += 15) { const t = (r.s + k) % 1440; if (t >= 1320 || t < 360) return true; } return false; }
+  // Turno notturno: inizia dalle 17:00 in poi e termina tra le 04:00 e le 06:00.
+  const nightRule = (s0, e0) => s0 >= 1020 && e0 >= 240 && e0 <= 360;
+  const rangeNight = (r) => nightRule(r.s, r.e);
+  // Più postazioni nello stesso giorno: d.sg = [{pz, or}, ...]; d.pz e d.or restano come riepilogo.
+  function segsOf(d) { return d && Array.isArray(d.sg) && d.sg.length ? d.sg.map((x) => ({ pz: x.pz || '', or: x.or || '' })) : (d && (d.pz || d.or) ? [{ pz: d.pz || '', or: d.or || '' }] : []); }
+  function recalcSegs(d, w, hours) {
+    const pzs = []; const ors = []; const rs = []; let tot = 0;
+    (d.sg || []).forEach((x) => { if (x.pz && pzs.indexOf(x.pz) < 0) pzs.push(x.pz); const r = parseRange(x.or); if (r) { rs.push(r); ors.push(fmtRange(r)); tot += rangeDur(r); } });
+    if (pzs.length) d.pz = pzs.join(' + '); else delete d.pz;
+    if (ors.length) d.or = ors.join(' + '); else delete d.or;
+    if (hours && rs.length) {
+      d.t = 'L'; const ord = Math.min(tot, parseHM(w.turno.ord) || 435); d.o = ord; d.s = tot - ord;
+      if (nightRule(rs[0].s, rs[rs.length - 1].e)) d.n = true; else delete d.n;
+    }
+  }
+  function pruneSegs(d) {
+    if (!d || !Array.isArray(d.sg)) return;
+    d.sg = d.sg.filter((x) => x.pz || x.or); recalcSegs(d, curW(), false);
+    if (d.sg.length < 2) delete d.sg;
+  }
+  function sgEdit(i, f, val) {
+    const w = curW(); const m = editM(); const d = m.giorni[String(S.dayG)]; if (!d) return false;
+    if (!Array.isArray(d.sg)) d.sg = segsOf(d);
+    if (!d.sg.length) d.sg.push({ pz: '', or: '' });
+    const x = d.sg[i]; if (!x) return false; val = String(val || '').trim();
+    if (f === 'pz') { val = val.slice(0, 80); const old = x.pz; if (val === old) return false; x.pz = val; recalcSegs(d, w, false); if (val && svFromPz(val)) d.sv = true; saveM(); return true; }
+    if (!val) { if (!x.or) return false; x.or = ''; recalcSegs(d, w, true); saveM(); return true; }
+    const r = parseRange(val); if (!r) { S.orBad = { i, raw: val }; return false; }
+    const nv = fmtRange(r); if (nv === x.or) return false;
+    x.or = nv; recalcSegs(d, w, true); saveM(); return true;
+  }
+  function addSeg() {
+    const m = editM(); const d = m.giorni[String(S.dayG)]; if (!d) return;
+    if (!Array.isArray(d.sg)) d.sg = segsOf(d);
+    if (!d.sg.length) d.sg.push({ pz: '', or: '' });
+    d.sg.push({ pz: '', or: '' }); S.orBad = null; saveM(); renderDayModal();
+    const ins = document.querySelectorAll('#modalbox [data-sg="or"]'); if (ins.length) ins[ins.length - 1].focus();
+  }
+  function delSeg(i) {
+    const w = curW(); const m = editM(); const d = m.giorni[String(S.dayG)]; if (!d || !Array.isArray(d.sg)) return;
+    d.sg.splice(i, 1); S.orBad = null; recalcSegs(d, w, true); if (d.sg.length < 2 && !d.sg.length) delete d.sg; saveM(); renderDayModal();
+  }
+  function onSgChange(el) {
+    const f = el.dataset.sg; const i = +el.dataset.i; S.orBad = null; sgEdit(i, f, el.value);
+    if (f === 'or') renderDayModal();
+    else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; refreshStatsSoft(); }
+  }
   function dayHTML(row) {
-    const g = row.g;
+    const g = row.g; const multi = !!(row.sg && row.sg.length > 1);
     const t = row.t;
     const cls = ['day'];
     if (row.domenica) cls.push('dom');
@@ -1587,8 +1656,8 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
         <label class="chip"><input type="checkbox" data-f="p"${row.p ? ' checked' : ''}>Permesso lav.</label>
         <label class="chip"><input type="checkbox" data-f="n"${row.nt ? ' checked' : ''}>Notte</label>
         <label class="chip"><input type="checkbox" data-f="sv"${row.sv ? ' checked' : ''}>Supervisore</label>
-        <input type="text" class="pzin orin" data-f="or" maxlength="14" placeholder="Orario es. 22,00-06,00" aria-label="Orario servizio giorno ${g}" value="${esc(row.or)}">
-        <input type="text" class="pzin" data-f="pz" maxlength="80" placeholder="Postazione" aria-label="Postazione giorno ${g}" value="${esc(row.pz)}">
+        <input type="text" class="pzin orin" data-f="or" maxlength="14" placeholder="Orario es. 22,00-06,00" aria-label="Orario servizio giorno ${g}" value="${esc(row.or)}"${multi ? ' readonly title="Più postazioni: modifica dal dettaglio del giorno"' : ''}>
+        <input type="text" class="pzin" data-f="pz" maxlength="80" placeholder="Postazione" aria-label="Postazione giorno ${g}" value="${esc(row.pz)}"${multi ? ' readonly title="Più postazioni: modifica dal dettaglio del giorno"' : ''}>
       </div></div>`;
   }
   function syncRow(el, row) {
@@ -1653,7 +1722,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       else {
         d = d || (m.giorni[key] = {}); d.t = el.value;
         if (d.t === 'L') { if (!d.o) { d.o = parseHM(w.turno.ord); d.s = parseHM(w.turno.str); } }
-        else { d.o = 0; d.s = 0; delete d.r; delete d.p; delete d.n; delete d.f; delete d.sv; delete d.pz; delete d.or; }
+        else { d.o = 0; d.s = 0; delete d.r; delete d.p; delete d.n; delete d.f; delete d.sv; delete d.pz; delete d.or; delete d.sg; }
       }
     } else if (d) {
       if (f === 'o' || f === 's') d[f] = parseHM(el.value);
@@ -1736,8 +1805,8 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     void m.offsetWidth; m.classList.add('in');
   }
   function hideModal() { const m = $('#modal'); m.classList.remove('in'); clearTimeout(S.mt); S.mt = setTimeout(() => { if (!m.classList.contains('in')) m.hidden = true; }, 220); }
-  function openDay(g, origin) { S.dayG = g; renderDayModal(); showModal(origin); }
-  function closeModal() { hideModal(); if (S.dayG) { S.dayG = null; renderView(); } }
+  function openDay(g, origin) { S.dayG = g; S.orBad = null; renderDayModal(); showModal(origin); }
+  function closeModal() { hideModal(); if (S.dayG) { const dd = curM().giorni[String(S.dayG)]; if (dd && Array.isArray(dd.sg)) { pruneSegs(editM().giorni[String(S.dayG)]); saveM(); } S.dayG = null; S.orBad = null; renderView(); } }
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   async function saveList(b) {
     if (b.classList.contains('busy')) return;
@@ -1749,11 +1818,10 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   async function saveDay(b) {
     if (b.classList.contains('busy')) return;
     {
-      const orEl = document.querySelector('#modalbox [data-md="or"]'); const d0 = curM().giorni[String(S.dayG)];
       let usedOr = false;
-      if (orEl && orEl.value.trim() && d0 && parseRange(orEl.value) && fmtRange(parseRange(orEl.value)) !== d0.or) { mutateDay(S.dayG, 'or', orEl); usedOr = true; }
-      else if (orEl && !orEl.value.trim() && d0 && d0.or) mutateDay(S.dayG, 'or', orEl);
-      document.querySelectorAll('#modalbox [data-md="o"], #modalbox [data-md="s"], #modalbox [data-md="pz"]').forEach((el) => { if (usedOr && el.dataset.md !== 'pz') return; mutateDay(S.dayG, el.dataset.md, el); });
+      document.querySelectorAll('#modalbox [data-sg]').forEach((el) => { if (sgEdit(+el.dataset.i, el.dataset.sg, el.value) && el.dataset.sg === 'or') usedOr = true; });
+      document.querySelectorAll('#modalbox [data-md="o"], #modalbox [data-md="s"]').forEach((el) => { if (usedOr) return; mutateDay(S.dayG, el.dataset.md, el); });
+      const dd = editM().giorni[String(S.dayG)]; if (dd) { pruneSegs(dd); saveM(); }
     }
     const lab = b.querySelector('span'); b.classList.remove('done'); b.classList.add('busy'); lab.textContent = 'Salvataggio…';
     const ok = await P.commit();
@@ -1763,6 +1831,14 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       setTimeout(() => { if (b.isConnected && S.dayG) closeModal(); }, 550);
     } else { lab.textContent = 'Riprova a salvare'; toast('Non riesco a salvare (' + (P.lastErr || 'errore') + ')', true); }
   }
+  function sgHTML(r) {
+    const segs = segsOf(r).length ? segsOf(r) : [{ pz: '', or: '' }]; const many = segs.length > 1; const bad = S.orBad;
+    return `<div class="wide sgs">${segs.map((x, i) => `<div class="sg"><div class="sgh"><b>${many ? 'Postazione ' + (i + 1) : 'Servizio'}</b>${many ? `<button type="button" class="btn small ghost" data-sgdel="${i}" aria-label="Rimuovi postazione ${i + 1}">Rimuovi</button>` : ''}</div>
+      <label class="f"><span>Orario servizio</span><input type="text" data-sg="or" data-i="${i}" maxlength="14" inputmode="text" placeholder="es. 22,00-06,00" value="${esc(bad && bad.i === i ? bad.raw : x.or)}"${bad && bad.i === i ? ' aria-invalid="true"' : ''}></label>
+      <label class="f"><span>Postazione</span><input type="text" data-sg="pz" data-i="${i}" maxlength="80" placeholder="Dove hai svolto il servizio" value="${esc(x.pz)}"></label></div>`).join('')}
+      <button class="btn small" type="button" id="md-addsg">+ Aggiungi postazione e orario</button>
+      ${bad ? '<p class="hint" style="color:var(--bad,#e5534b)">Formato non valido: scrivi ad esempio 22,00-06,00 oppure 21-6.</p>' : '<p class="hint">Con gli orari inseriti ore, straordinario e turno notturno si calcolano da soli. Con più postazioni le ore si sommano e gli intervalli vuoti non contano.</p>'}</div>`;
+  }
   function dayModalHTML() {
     const w = curW(); const c = calcola(w, curM()); const g = S.dayG; const r = c.agg.giorni[g - 1]; const { y, m } = E.parseYM(S.ym);
     const L = r.t === 'L';
@@ -1770,8 +1846,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return `<div class="row-actions" style="justify-content:space-between"><h3>${DOW[r.dow]} ${g} ${MESI[m - 1]} ${y}</h3><button class="btn small ghost" type="button" id="md-close">Chiudi</button></div>
       ${r.festivo ? '<span class="tag">Giorno festivo</span>' : ''}
       <div class="grid2"><label class="f wide"><span>Tipo di giorno</span><select data-md="t">${opts(TIPI, r.t)}</select></label>
-      ${L ? `<label class="f wide"><span>Postazione</span><input type="text" data-md="pz" maxlength="80" placeholder="Dove hai svolto il servizio" value="${esc(r.pz)}"></label>` : ''}
-      ${L ? `<label class="f wide"><span>Orario servizio</span><input type="text" data-md="or" maxlength="14" inputmode="text" placeholder="es. 22,00-06,00" value="${esc(S.orBad || r.or)}"></label>${S.orBad ? '<p class="hint wide" style="color:var(--bad,#e5534b)">Formato non valido: scrivi ad esempio 22,00-06,00 oppure 21-6.</p>' : '<p class="hint wide">Se lo inserisci, ore, straordinario e turno notturno si calcolano da soli.</p>'}` : ''}
+      ${L ? sgHTML(r) : ''}
       ${L ? `<label class="f"><span>Ore ordinarie</span><input type="text" class="hm" data-md="o" value="${fmtHM(r.o)}" placeholder="7:15"></label><label class="f"><span>Straordinario</span><input type="text" class="hm" data-md="s" value="${fmtHM(r.s)}" placeholder="1:45"></label>` : ''}</div>
       ${L ? `<div class="wd">${chk('f', r.festivo, 'Festivo')}${chk('n', r.nt, 'Turno notturno')}${chk('r', r.r, 'Riposo non goduto')}${chk('p', r.p, 'Permesso lavorato')}${chk('sv', r.sv, 'Supervisore')}</div><p class="hint" id="md-tot">Ore totali del giorno: <b class="mono">${fmtHM(r.o + r.s) || '0:00'}</b></p>` : '<p class="hint">Scegli «Lavoro» per inserire gli orari.</p>'}
       ${pzList()}
@@ -1895,13 +1970,13 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     const other = all.length - cnt[ym]; const switched = ym !== S.ym; S.ym = ym;
     const tOrd = parseHM(w.turno.ord) || 435; const byG = {};
     all.filter((r) => r.ym === ym).forEach((r) => {
-      const o = Math.min(r.dur, tOrd);
-      byG[r.g] = r.t === 'L' ? { g: r.g, t: 'L', o: fmtHM(o), s: fmtHM(r.dur - o), n: !!r.night, dubbio: false, note: '', pz: cleanPz(r.pz).slice(0, 80), or: (r.start != null && r.end != null) ? fmtRange({ s: r.start, e: r.end }) : '' } : { g: r.g, t: r.t, o: '', s: '', n: false, dubbio: false, note: '', pz: '' };
+      const o = Math.min(r.dur, tOrd); const sgs = (r.sg || []).map((x) => ({ pz: cleanPz(x.pz).slice(0, 80), or: fmtRange({ s: x.start, e: x.end }) }));
+      byG[r.g] = r.t === 'L' ? { g: r.g, t: 'L', o: fmtHM(o), s: fmtHM(r.dur - o), n: !!r.night, dubbio: false, note: '', pz: sgs.length ? sgs.map((x) => x.pz).filter((x, i2, ar) => x && ar.indexOf(x) === i2).join(' + ') : cleanPz(r.pz).slice(0, 80), or: sgs.length ? sgs.map((x) => x.or).join(' + ') : ((r.start != null && r.end != null) ? fmtRange({ s: r.start, e: r.end }) : ''), sg: sgs.length > 1 ? sgs : null } : { g: r.g, t: r.t, o: '', s: '', n: false, dubbio: false, note: '', pz: '' };
     });
     const rows = Object.values(byG).sort((a, b) => a.g - b.g); const m0 = curM();
     rows.forEach((r) => { r.sel = true; });
     I.rows = rows;
-    I.msg = 'Letti ' + rows.length + ' giorni' + (switched ? ' di ' + ymLabel(ym) + ': ho aperto quel mese' : '') + '. Le ore oltre ' + (fmtHM(tOrd) || '7:15') + ' sono segnate come straordinario e i turni che toccano le ore 22–6 come notturni.' + (other ? ' Ignorati ' + other + ' giorni di un altro mese.' : '');
+    I.msg = 'Letti ' + rows.length + ' giorni' + (switched ? ' di ' + ymLabel(ym) + ': ho aperto quel mese' : '') + '. Le ore oltre ' + (fmtHM(tOrd) || '7:15') + ' sono segnate come straordinario e i turni che iniziano dalle 17 e finiscono tra le 4 e le 6 come notturni.' + (other ? ' Ignorati ' + other + ' giorni di un altro mese.' : '');
     renderView();
     return true;
   }
@@ -1958,7 +2033,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     const I = S.imp; if (!I.rows) return; const m = editM(); let k = 0;
     I.rows.forEach((r) => {
       if (!r.sel) return;
-            m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
+            m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.sg && r.sg.length > 1 ? { sg: r.sg.map((x) => ({ pz: x.pz, or: x.or })) } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
       k++;
     });
     if (!k) { I.msg = ''; I.err = 'Nessun giorno selezionato.'; refreshImp(); return; }
@@ -2309,6 +2384,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (b.dataset.rmpf != null) { const f = S.pay.files.splice(+b.dataset.rmpf, 1)[0]; if (f && f.url) URL.revokeObjectURL(f.url); refreshPay(); return; }
     if (b.dataset.rmf != null) { const f = S.imp.files.splice(+b.dataset.rmf, 1)[0]; if (f && f.url) URL.revokeObjectURL(f.url); refreshImp(); return; }
     if (b.dataset.del) { const [k, i] = b.dataset.del.split(':'); getPath(w, k).splice(+i, 1); saveW(); renderView(); return; }
+    if (b.dataset.sgdel != null && b.dataset.sgdel !== '') { delSeg(+b.dataset.sgdel); return; }
     if (b.dataset.mdel) { const [k, i] = b.dataset.mdel.split(':'); editM()[k].splice(+i, 1); saveM(); renderView(); return; }
     if (b.dataset.reset != null) {
       if (b.dataset.arm) {
@@ -2345,6 +2421,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       case 'md-prev': stepDay(-1); break;
       case 'md-next': stepDay(1); break;
       case 'md-clear': clearDay(); break;
+      case 'md-addsg': addSeg(); break;
       case 'pay-pick': { const fi = $('#pay-file'); if (fi) fi.click(); break; }
       case 'pay-run': runPay(); break;
       case 'pay-cancel': if (S.pay.ctl) S.pay.ctl.abort(); break;
@@ -2403,11 +2480,12 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); else onClick(e); });
     $('#modal').addEventListener('change', (e) => {
       if (e.target.dataset.pdf) { S.pdf[e.target.dataset.pdf] = e.target.checked; return; }
+      if (e.target.dataset.sg) { onSgChange(e.target); return; }
       if (!e.target.dataset.md) return;
       if (e.target.type === 'checkbox') { const l = e.target.closest('.chip'); if (l) { l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); } }
       onModalDay(e.target);
     });
-    $('#modal').addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.md) onModalInput(e.target); });
+    $('#modal').addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.md) onModalInput(e.target); else if (e.target.dataset && e.target.dataset.sg === 'pz') { sgEdit(+e.target.dataset.i, 'pz', e.target.value); const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; } });
     v.addEventListener('input', (e) => {
       const el = e.target; if (el.tagName !== 'INPUT' || el.type === 'checkbox' || el.type === 'file') return;
       if (el.dataset.pay || el.dataset.pa || el.dataset.ir != null || el.id === 'imp-over') return;
@@ -2821,7 +2899,11 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       const ym = y + '-' + String(m).padStart(2, '0'); const mm = monthOf(w.id, ym); const a = calcola(w, mm).agg;
       const st = a.stFerMin + a.stFestMin;
       mesi.push({ m, lav: a.lav, ord: a.ordMin, st, stFer: a.stFerMin, stFest: a.stFestMin, tot: a.ordMin + st });
-      a.giorni.forEach((r) => { if (r.t === 'L') { const k = (r.pz || '').trim() || 'Non indicata'; const o = pz[k] || (pz[k] = { n: 0, min: 0 }); o.n++; o.min += r.o + r.s; } });
+      a.giorni.forEach((r) => {
+        if (r.t !== 'L') return;
+        if (r.sg && r.sg.length > 1) { const per = {}; r.sg.forEach((x) => { const k = (x.pz || '').trim() || 'Non indicata'; const rg = parseRange(x.or); per[k] = (per[k] || 0) + (rg ? rangeDur(rg) : 0); }); Object.keys(per).forEach((k) => { const o = pz[k] || (pz[k] = { n: 0, min: 0 }); o.n++; o.min += per[k]; }); return; }
+        const k = (r.pz || '').trim() || 'Non indicata'; const o = pz[k] || (pz[k] = { n: 0, min: 0 }); o.n++; o.min += r.o + r.s;
+      });
     }
     return { mesi, pz: Object.keys(pz).map((k) => ({ k, n: pz[k].n, min: pz[k].min })).sort((a, b) => b.n - a.n || b.min - a.min) };
   }
