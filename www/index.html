@@ -635,6 +635,24 @@ html[data-look="glass"] .lk-theme[aria-checked="true"], html[data-look="glass"] 
 .seg.s3 button { padding: 8px 4px; font-size: 13px; }
 html[data-look="glass"] .monthnav { background-color: color-mix(in srgb, var(--surface) var(--gpct), transparent); background-image: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,0) 50%); -webkit-backdrop-filter: blur(var(--gblur)) saturate(1.7); backdrop-filter: blur(var(--gblur)) saturate(1.7); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 22px rgba(0,0,0,.18); }
 html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.18); }
+.st-year { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.st-year b { font-size: 18px; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.st-year .btn { padding: 4px 14px; font-size: 20px; line-height: 1.2; }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-tiles div { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.st-tiles span { font-size: 11px; color: var(--muted); }
+.st-tiles b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.st-tiles b.ot { color: var(--ot); }
+.st-svg { width: 100%; height: auto; display: block; }
+.st-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.st-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.st-note { font-size: 12px; color: var(--muted); margin: 0; }
+.st-row { display: flex; flex-direction: column; gap: 4px; }
+.st-rl { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.st-pn { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.st-pv { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.st-bar { height: 9px; border-radius: 6px; background: var(--surface2); overflow: hidden; }
+.st-bar b { display: block; height: 100%; border-radius: 6px; }
 </style>
 
 <div class="wrap">
@@ -644,7 +662,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       <div class="status" id="status" role="status">Carico i dati…</div>
       <div class="menuwrap">
         <button class="dots" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
-        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button></div>
+        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button><button role="menuitem" id="menu-stats" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Statistiche</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button></div>
       </div>
     </div>
   </header>
@@ -1794,17 +1812,16 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     if (I.msg) h += `<div class="msg ok">${esc(I.msg)}</div>`;
     if (I.rows) {
       const m = curM();
-      h += `<h3>Turni riconosciuti (${I.rows.length})</h3>${hint('Correggi ciò che serve e togli la spunta dai giorni da non importare. Le righe in giallo sono quelle incerte.')}
+      h += `<h3>Turni riconosciuti (${I.rows.length})</h3>${hint('Correggi ciò che serve e togli la spunta dai giorni da non importare. I giorni già presenti nel calendario vengono sostituiti con quelli del PDF. Le righe in giallo sono quelle incerte.')}
         <div>${I.rows.map((r, i) => {
           const inf = E.infoGiorno(S.ym, r.g, w.patrono); const ex = m.giorni && m.giorni[r.g] && m.giorni[r.g].t;
           return `<div class="imp-row${r.dubbio ? ' doubt' : ''}"><label class="chip"><input type="checkbox" data-ir="${i}" data-if="sel"${r.sel ? ' checked' : ''}>${inf.sigla} ${r.g}</label>
             <select data-ir="${i}" data-if="t" aria-label="Tipo">${opts(TIPI.filter((x) => x[0]), r.t)}</select>
             <input type="text" class="hm" data-ir="${i}" data-if="o" value="${esc(r.o)}" placeholder="ord." aria-label="Ore ordinarie">
             <input type="text" class="hm" data-ir="${i}" data-if="s" value="${esc(r.s)}" placeholder="str." aria-label="Straordinario">
-            <span class="imp-note">${esc([r.or, r.pz, r.n ? 'notte' : '', r.note, ex ? 'già compilato' : ''].filter(Boolean).join(' · '))}</span></div>`;
+            <span class="imp-note">${esc([r.or, r.pz, r.n ? 'notte' : '', r.note, ex ? 'sostituisce il turno attuale' : ''].filter(Boolean).join(' · '))}</span></div>`;
         }).join('') || hint('Non ho trovato turni nel mese indicato.')}</div>
-        <div class="row-actions"><label class="chip"><input type="checkbox" id="imp-over"${I.over ? ' checked' : ''}>Sovrascrivi i giorni già compilati</label>
-        <button class="btn primary" type="button" id="imp-apply"${I.rows.length ? '' : ' disabled'}>Applica al calendario</button></div>`;
+        <div class="row-actions"><button class="btn primary" type="button" id="imp-apply"${I.rows.length ? '' : ' disabled'}>Applica al calendario</button></div>`;
     }
     return h;
   }
@@ -1882,7 +1899,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       byG[r.g] = r.t === 'L' ? { g: r.g, t: 'L', o: fmtHM(o), s: fmtHM(r.dur - o), n: !!r.night, dubbio: false, note: '', pz: cleanPz(r.pz).slice(0, 80), or: (r.start != null && r.end != null) ? fmtRange({ s: r.start, e: r.end }) : '' } : { g: r.g, t: r.t, o: '', s: '', n: false, dubbio: false, note: '', pz: '' };
     });
     const rows = Object.values(byG).sort((a, b) => a.g - b.g); const m0 = curM();
-    rows.forEach((r) => { r.sel = !(m0.giorni && m0.giorni[r.g] && m0.giorni[r.g].t); });
+    rows.forEach((r) => { r.sel = true; });
     I.rows = rows;
     I.msg = 'Letti ' + rows.length + ' giorni' + (switched ? ' di ' + ymLabel(ym) + ': ho aperto quel mese' : '') + '. Le ore oltre ' + (fmtHM(tOrd) || '7:15') + ' sono segnate come straordinario e i turni che toccano le ore 22–6 come notturni.' + (other ? ' Ignorati ' + other + ' giorni di un altro mese.' : '');
     renderView();
@@ -1932,7 +1949,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
         byG[g] = { g, t, o: t === 'L' ? (fmtHM(parseHM(x.o)) || w.turno.ord || '') : '', s: t === 'L' ? fmtHM(parseHM(x.s)) : '', n: !!x.n, dubbio: !!x.dubbio, note: String(x.note || '').slice(0, 60), or: t === 'L' && parseRange(x.orario) ? fmtRange(parseRange(x.orario)) : '', pz: t === 'L' ? cleanPz(x.postazione).slice(0, 80) : '' };
       });
       const rows = Object.values(byG).sort((a, b) => a.g - b.g); const m0 = curM();
-      rows.forEach((r) => { r.sel = !(m0.giorni && m0.giorni[r.g] && m0.giorni[r.g].t); });
+      rows.forEach((r) => { r.sel = true; });
       I.rows = rows; I.msg = rows.length ? 'Letti ' + rows.length + ' giorni.' + (cut ? ' Ho usato solo le prime pagine e immagini consentite.' : '') : '';
     } catch (e) { I.err = impError(e); if (e && e.code === 'cancelled') I.err = ''; }
     I.busy = false; I.ctl = null; refreshImp();
@@ -1941,11 +1958,10 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     const I = S.imp; if (!I.rows) return; const m = editM(); let k = 0;
     I.rows.forEach((r) => {
       if (!r.sel) return;
-      const ex = m.giorni[r.g] && m.giorni[r.g].t; if (ex && !I.over) return;
-      m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
+            m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
       k++;
     });
-    if (!k) { I.msg = ''; I.err = 'Nessun giorno applicato: quelli selezionati sono già compilati. Spunta «Sovrascrivi i giorni già compilati» oppure seleziona altre righe.'; refreshImp(); return; }
+    if (!k) { I.msg = ''; I.err = 'Nessun giorno selezionato.'; refreshImp(); return; }
     saveM(); I.rows = null; I.files = []; I.err = ''; I.msg = 'Applicati ' + k + (k === 1 ? ' giorno' : ' giorni') + ' al calendario.'; renderView();
   }
   function onImpRow(el) {
@@ -2323,6 +2339,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       case 'pdf-go': makePdf(b); break;
       case 'key-save': case 'key-del': case 'key-close': keyAction(id); break;
       case 'pdf-close': closeModal(); break;
+      case 'st-close': closeModal(); break;
+      case 'st-prev': case 'st-next': { S.stY += b.id === 'st-prev' ? -1 : 1; const bx = $('#modalbox'); const t = bx.scrollTop; bx.innerHTML = yearStatsHTML(); bx.scrollTop = t; break; }
       case 'list-save': saveList(b); break;
       case 'md-prev': stepDay(-1); break;
       case 'md-next': stepDay(1); break;
@@ -2504,7 +2522,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       if (I.rows && I.rows.length) {
         const n = I.rows.filter((x) => x.sel).length;
         if (n) { applyImport(); toast('Importati ' + n + (n === 1 ? ' giorno' : ' giorni') + ' dal PDF'); }
-        else toast('Tutti i giorni del PDF erano già compilati', true);
+        else toast('Nessun turno da importare', true);
       } else toast(I.err || 'Nessun turno trovato nel PDF', true);
     } catch (e) { toast('Non riesco ad aprire il PDF', true); }
   }
@@ -2515,13 +2533,25 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   }
 
   // ---------- aspetto (temi) ----------
-  const NEON = { cyber: ['Ciano', ['#00f0ff', '#ff2bd6', '#faff00', '#b967ff']], rosso: ['Rosso', ['#ff2a4d', '#ff8a00', '#faff00', '#ff2bd6']], giallo: ['Giallo', ['#ffe600', '#ff8a00', '#00f0ff', '#ff2bd6']], lime: ['Lime', ['#9dff00', '#00f0ff', '#ff7a00', '#ff2bd6']], magenta: ['Magenta', ['#ff2bd6', '#00f0ff', '#b967ff', '#faff00']], sunset: ['Tramonto', ['#ff8a00', '#ff2bd6', '#00f0ff', '#9dff00']], violet: ['Viola', ['#b967ff', '#00f0ff', '#ff2bd6', '#9dff00']] };
-  const MDH = { verde: ['Verde', 150], blu: ['Blu', 215], viola: ['Viola', 270], rosa: ['Rosa', 335], arancio: ['Arancio', 25], turchese: ['Turchese', 182], rosso: ['Rosso', 355], giallo: ['Giallo', 48] };
+  const NEON = { cyber: ['Ciano', ['#00f0ff', '#ff2bd6', '#faff00', '#b967ff']], rosso: ['Rosso', ['#ff2a4d', '#ff8a00', '#faff00', '#ff2bd6']], giallo: ['Giallo', ['#ffe600', '#ff8a00', '#00f0ff', '#ff2bd6']], rossonero: ['Rosso + Ciano', ['#ff1f3d', '#00f0ff', '#ffffff', '#ff8a00']], rosaverde: ['Rosa + Verde', ['#ff2bd6', '#39ff88', '#faff00', '#00f0ff']], arancioturchese: ['Arancio + Turchese', ['#ff8a1f', '#19f0d8', '#ff2bd6', '#faff00']], giallogrigio: ['Giallo + Viola', ['#ffe600', '#b967ff', '#00f0ff', '#ff2bd6']], lime: ['Lime', ['#9dff00', '#00f0ff', '#ff7a00', '#ff2bd6']], magenta: ['Magenta', ['#ff2bd6', '#00f0ff', '#b967ff', '#faff00']], sunset: ['Tramonto', ['#ff8a00', '#ff2bd6', '#00f0ff', '#9dff00']], violet: ['Viola', ['#b967ff', '#00f0ff', '#ff2bd6', '#9dff00']] };
+  const MDH = { verde: ['Verde', 150], blu: ['Blu', 215], viola: ['Viola', 270], rosa: ['Rosa', 335], arancio: ['Arancio', 25], turchese: ['Turchese', 182], rosso: ['Rosso', 355], giallo: ['Giallo', 48],
+    rossonero: ['Rosso + Nero', 354, { h2: 0, k: 0, as: 92, al: 56, ls: 82, ll: 44 }], giallogrigio: ['Giallo + Grigio', 50, { h2: 215, k: 0.12, as: 95, al: 55, ls: 90, ll: 30 }],
+    rosaverde: ['Rosa + Verde', 330, { h2: 150, k: 0.9, as: 85, al: 66, ls: 70, ll: 40 }], arancioturchese: ['Arancio + Turchese', 22, { h2: 182, k: 0.9, as: 90, al: 60, ls: 85, ll: 40 }],
+    bluarancio: ['Blu + Arancio', 215, { h2: 28, k: 0.8, as: 85, al: 68, ls: 75, ll: 38 }], violagiallo: ['Viola + Giallo', 275, { h2: 52, k: 0.8, as: 80, al: 72, ls: 65, ll: 40 }] };
   const GLASS = {
     oceano: { n: 'Oceano', dark: true, base: ['#06182c', '#0b4350'], b: ['#00e5ff', '#ff2bd6', '#b6ff1a'], acc: '#4fe3ff', sf: '#123a52', sf2: '#1a4d66', tc: ['#4fe3ff', '#8fb4ff', '#ffd25a', '#ff7de0'] },
     aurora: { n: 'Aurora', dark: true, base: ['#0d0a2a', '#10405a'], b: ['#8b5cff', '#19e6c1', '#ff5ccf'], acc: '#a9a3ff', sf: '#241f55', sf2: '#2f2a6b', tc: ['#7ff0d6', '#a9a3ff', '#ffb86b', '#ff7de0'] },
     rubino: { n: 'Rosso', dark: true, base: ['#1c050e', '#4a0f22'], b: ['#ff2d55', '#ff8a3d', '#ff3df0'], acc: '#ff6b86', sf: '#4a1626', sf2: '#5e1d31', tc: ['#ff7b93', '#ffa66b', '#ffd25a', '#ff8de6'] },
     ambra: { n: 'Giallo', dark: true, base: ['#1b1303', '#43310a'], b: ['#ffd400', '#ff8a00', '#fff27a'], acc: '#ffd23f', sf: '#4a3a12', sf2: '#5c4818', tc: ['#ffd23f', '#ffa24d', '#fff08a', '#ff9bd0'] },
+    rossonero: { n: 'Rosso + Nero', dark: true, base: ['#08080a', '#2a0b12'], b: ['#ff1f3d', '#9aa0a6', '#ff1f3d'], acc: '#ff3b57', sf: '#1c1c20', sf2: '#2a2a30', tc: ['#ff3b57', '#c3c8cf', '#ff8a8a', '#ffffff'] },
+    giallogrigio: { n: 'Giallo + Grigio', dark: true, base: ['#101113', '#2c2f34'], b: ['#ffd400', '#8b9098', '#ffd400'], acc: '#ffd400', sf: '#2b2d32', sf2: '#383b41', tc: ['#ffd400', '#b6bcc6', '#fff08a', '#e4e7ec'] },
+    rosaverde: { n: 'Rosa + Verde', dark: true, base: ['#1a0620', '#06382b'], b: ['#ff3fb4', '#22e08a', '#ff3fb4'], acc: '#ff6fc8', sf: '#3a1840', sf2: '#134536', tc: ['#ff6fc8', '#4df0a4', '#ffd25a', '#b8a2ff'] },
+    arancioturchese: { n: 'Arancio + Turchese', dark: true, base: ['#04262b', '#3a1a08'], b: ['#ff8a1f', '#19e0d0', '#ff8a1f'], acc: '#ff9b3d', sf: '#0e3f45', sf2: '#4a2a12', tc: ['#ff9b3d', '#2fe8d8', '#ffd25a', '#ff7de0'] },
+    violagiallo: { n: 'Viola + Giallo', dark: true, base: ['#150a2e', '#3a2c06'], b: ['#9b5cff', '#ffd400', '#9b5cff'], acc: '#c2a1ff', sf: '#2a1b55', sf2: '#4a3a10', tc: ['#c2a1ff', '#ffd400', '#7ff0d6', '#ff7de0'] },
+    rosamenta: { n: 'Rosa + Menta', dark: false, base: ['#fff0f7', '#dff7ec'], b: ['#ff8cc6', '#7fe8b8', '#ffb5d6'], acc: '#c2185b', sf: '#ffffff', sf2: '#f8eef3', tc: ['#c2185b', '#0b8f5e', '#b45309', '#7c3aed'] },
+    arancioacqua: { n: 'Arancio + Acqua', dark: false, base: ['#fff3e6', '#dcf6f4'], b: ['#ffb066', '#6fe0d6', '#ffd0a0'], acc: '#c2410c', sf: '#ffffff', sf2: '#fdf0e4', tc: ['#c2410c', '#0e8f86', '#a8480a', '#7c3aed'] },
+    giallosabbia: { n: 'Giallo + Grigio chiaro', dark: false, base: ['#fcf9e4', '#e6e8ec'], b: ['#ffe14d', '#b8bec8', '#fff0a0'], acc: '#8f6a00', sf: '#ffffff', sf2: '#f3f1e2', tc: ['#8f6a00', '#4a5568', '#a8480a', '#6b46c1'] },
+    rossoargento: { n: 'Rosso + Argento', dark: false, base: ['#fbeeee', '#e4e7ec'], b: ['#ff6b7a', '#c3c8cf', '#ffa0aa'], acc: '#c8102e', sf: '#ffffff', sf2: '#f3eef0', tc: ['#c8102e', '#4a5568', '#b45309', '#7c3aed'] },
     perla: { n: 'Perla', dark: false, base: ['#f6f1fb', '#dde8f3'], b: ['#c3a6ff', '#ffb5d6', '#8fe3d6'], acc: '#6a46f0', sf: '#ffffff', sf2: '#f1ecfa', tc: ['#5b3bd8', '#0e8f86', '#c4630b', '#c2307f'] },
     ghiaccio: { n: 'Ghiaccio', dark: false, base: ['#eef6fc', '#d3e5f6'], b: ['#6cc0ff', '#b3a4ff', '#7eecd2'], acc: '#0a74c9', sf: '#ffffff', sf2: '#eaf3fb', tc: ['#0a74c9', '#0e8f86', '#b45309', '#7c3aed'] },
     pesca: { n: 'Pesca', dark: false, base: ['#fff6e8', '#ffe3e1'], b: ['#ffcf5c', '#ff9eb0', '#ffd9a0'], acc: '#d9620a', sf: '#ffffff', sf2: '#fff1e4', tc: ['#d9620a', '#0e8f86', '#a8480a', '#c2307f'] },
@@ -2540,10 +2570,12 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       accent: c[0], 'accent-soft': hexA(c[0], 0.16), 'on-accent': '#05050c', ot: '#ffb347', 'ot-soft': 'rgba(255,179,71,.16)', fest: '#ff4d6d', 'fest-soft': 'rgba(255,77,109,.16)', ok: '#39ff88', 'ok-soft': 'rgba(57,255,136,.14)', warn: '#ffb347', 'warn-soft': 'rgba(255,179,71,.16)',
       save: '#39ff88', 'on-save': '#03140a', shadow: '0 0 0 1px rgba(255,255,255,.03), 0 6px 22px rgba(0,0,0,.55)', 'tc-cal': c[0], 'tc-list': c[1], 'tc-slip': c[2], 'tc-par': c[3], 'on-t': '#05050c', glowpct: '75%', glowblur: '16px' });
   }
-  function mdTokens(h, dark, am) {
-    const t = (o) => 'hsl(' + ((h + o) % 360) + ' ' + (dark ? '62% 70%' : '58% 34%') + ')';
-    if (!dark) return Object.assign({}, SEMI_L, { bg: 'hsl(' + h + ' 32% 96%)', surface: 'hsl(' + h + ' 40% 99%)', surface2: 'hsl(' + h + ' 36% 92%)', ink: 'hsl(' + h + ' 28% 12%)', muted: 'hsl(' + h + ' 12% 36%)', line: 'hsl(' + h + ' 22% 82%)', accent: 'hsl(' + h + ' 60% 33%)', 'accent-soft': 'hsl(' + h + ' 55% 87%)', 'on-accent': '#ffffff', shadow: '0 1px 2px rgba(0,0,0,.05)', 'tc-cal': t(0), 'tc-list': t(60), 'tc-slip': t(150), 'tc-par': t(230), glowpct: '30%', glowblur: '8px' });
-    return Object.assign({}, SEMI_D, { bg: am ? '#000000' : 'hsl(' + h + ' 18% 9%)', surface: am ? 'hsl(' + h + ' 14% 6%)' : 'hsl(' + h + ' 16% 13%)', surface2: am ? 'hsl(' + h + ' 14% 10%)' : 'hsl(' + h + ' 18% 18%)', ink: 'hsl(' + h + ' 20% 92%)', muted: 'hsl(' + h + ' 10% 68%)', line: 'hsl(' + h + ' 14% 25%)', accent: 'hsl(' + h + ' 65% 70%)', 'accent-soft': 'hsl(' + h + ' 35% 22%)', 'on-accent': 'hsl(' + h + ' 60% 12%)', shadow: '0 1px 2px rgba(0,0,0,.5)', 'tc-cal': t(0), 'tc-list': t(60), 'tc-slip': t(150), 'tc-par': t(230), 'on-t': 'hsl(' + h + ' 40% 10%)', glowpct: '30%', glowblur: '8px' });
+  function mdTokens(h, dark, am, du) {
+    const d = du || {}; const h2 = d.h2 == null ? h : d.h2; const k = d.k == null ? 1 : d.k; const q = (x) => Math.round(x * k);
+    const t = (o, alt) => 'hsl(' + (((alt ? h2 : h) + o) % 360) + ' ' + (dark ? '62% 70%' : '58% 34%') + ')';
+    const c = du ? [t(0), t(0, 1), t(40), t(40, 1)] : [t(0), t(60), t(150), t(230)];
+    if (!dark) return Object.assign({}, SEMI_L, { bg: 'hsl(' + h2 + ' ' + q(32) + '% 96%)', surface: 'hsl(' + h2 + ' ' + q(40) + '% 99%)', surface2: 'hsl(' + h2 + ' ' + q(36) + '% 92%)', ink: 'hsl(' + h2 + ' ' + q(28) + '% 12%)', muted: 'hsl(' + h2 + ' ' + q(12) + '% 36%)', line: 'hsl(' + h2 + ' ' + q(22) + '% 82%)', accent: 'hsl(' + h + ' ' + (d.ls || 60) + '% ' + (d.ll || 33) + '%)', 'accent-soft': 'hsl(' + h + ' ' + (du ? 70 : 55) + '% 87%)', 'on-accent': '#ffffff', shadow: '0 1px 2px rgba(0,0,0,.05)', 'tc-cal': c[0], 'tc-list': c[1], 'tc-slip': c[2], 'tc-par': c[3], glowpct: '30%', glowblur: '8px' });
+    return Object.assign({}, SEMI_D, { bg: am ? '#000000' : 'hsl(' + h2 + ' ' + q(18) + '% ' + (du && !k ? 7 : 9) + '%)', surface: am ? 'hsl(' + h2 + ' ' + q(14) + '% 6%)' : 'hsl(' + h2 + ' ' + q(16) + '% 13%)', surface2: am ? 'hsl(' + h2 + ' ' + q(14) + '% 10%)' : 'hsl(' + h2 + ' ' + q(18) + '% 18%)', ink: 'hsl(' + h2 + ' ' + q(20) + '% 92%)', muted: 'hsl(' + h2 + ' ' + q(10) + '% 68%)', line: 'hsl(' + h2 + ' ' + q(14) + '% 25%)', accent: 'hsl(' + h + ' ' + (d.as || 65) + '% ' + (d.al || 70) + '%)', 'accent-soft': du ? 'hsla(' + h + ',70%,55%,.2)' : 'hsl(' + h + ' 35% 22%)', 'on-accent': 'hsl(' + h + ' 60% 10%)', shadow: '0 1px 2px rgba(0,0,0,.5)', 'tc-cal': c[0], 'tc-list': c[1], 'tc-slip': c[2], 'tc-par': c[3], 'on-t': 'hsl(' + h + ' 40% 10%)', glowpct: '30%', glowblur: '8px' });
   }
   function glassTokens(L) {
     const P = GLASS[L.gp] || GLASS.oceano; const dk = P.dark; const a = dk ? 0.5 : 0.7;
@@ -2576,7 +2608,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     let tk;
     if (L.theme === 'glass') tk = glassTokens(L);
     else if (L.theme === 'neon') tk = neonTokens((NEON[L.neon] || NEON.cyber)[1], am);
-    else if (L.theme === 'md') tk = mdTokens((MDH[L.md] || MDH.verde)[1], dark, am);
+    else if (L.theme === 'md') tk = mdTokens((MDH[L.md] || MDH.verde)[1], dark, am, (MDH[L.md] || MDH.verde)[2]);
     else { tk = Object.assign({}, dark ? CLASSIC_D : CLASSIC_L); if (am) Object.assign(tk, { bg: '#000000', surface: '#0b0f14', surface2: '#12181f', line: '#222a33' }); }
     Object.keys(tk).forEach((k) => { root.style.setProperty('--' + k, tk[k]); lookKeys.push(k); });
     root.style.colorScheme = dark ? 'dark' : 'light';
@@ -2614,7 +2646,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const modes = neonOnly ? mode('dark', 'Scuro') + mode('amoled', 'Black AMOLED') : mode('auto', 'Automatica') + mode('light', 'Chiara') + mode('dark', 'Scura') + mode('amoled', 'Black AMOLED');
     let pal = '';
     if (L.theme === 'neon') pal = Object.keys(NEON).map((k) => `<button type="button" role="radio" class="sw" aria-checked="${L.neon === k}" data-lk="pal:${k}"><span class="dot" style="background:linear-gradient(135deg,${NEON[k][1][0]} 50%,${NEON[k][1][1]} 50%)">${CHECK}</span>${NEON[k][0]}</button>`).join('');
-    else if (L.theme === 'md') pal = Object.keys(MDH).map((k) => `<button type="button" role="radio" class="sw" aria-checked="${L.md === k}" data-lk="pal:${k}"><span class="dot" style="background:hsl(${MDH[k][1]} 62% 48%)">${CHECK}</span>${MDH[k][0]}</button>`).join('');
+    else if (L.theme === 'md') pal = Object.keys(MDH).map((k) => `<button type="button" role="radio" class="sw" aria-checked="${L.md === k}" data-lk="pal:${k}"><span class="dot" style="background:${MDH[k][2] ? `linear-gradient(135deg,hsl(${MDH[k][1]} ${MDH[k][2].as}% 52%) 50%,${MDH[k][2].k ? `hsl(${MDH[k][2].h2} ${Math.round(65 * Math.max(MDH[k][2].k, 0.05))}% 48%)` : `hsl(0 0% 12%)`} 50%)` : `hsl(${MDH[k][1]} 62% 48%)`}">${CHECK}</span>${MDH[k][0]}</button>`).join('');
     if (isGl) pal = Object.keys(GLASS).map((k) => `<button type="button" role="radio" class="sw" aria-checked="${L.gp === k}" data-lk="gp:${k}"><span class="dot" style="background:linear-gradient(135deg,${GLASS[k].b[0]} 0%,${GLASS[k].b[1]} 55%,${GLASS[k].base[1]} 100%)">${CHECK}</span>${GLASS[k].n}</button>`).join('');
     const sg = (key, cur, opts) => `<div class="seg${opts.length === 3 ? ' s3' : ''}" role="radiogroup">${opts.map((o) => `<button type="button" role="radio" aria-checked="${String(cur) === String(o[0])}" data-lk="${key}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
     const glassCfg = isGl ? `<div class="lk-sec"><div class="lk-t">Trasparenza del vetro</div>${sg('gd', L.gd, GL_DENS.map((n, i) => [i, n]))}</div>
@@ -2648,6 +2680,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     $('#menu-btn').addEventListener('click', (e) => { e.stopPropagation(); if ($('#menu').hidden) openMenu(); else closeMenu(); });
     $('#menu-look').addEventListener('click', () => { closeMenu(); openLook(); });
     $('#menu-pdf').addEventListener('click', () => { closeMenu(); openPdf(); });
+    $('#menu-stats').addEventListener('click', () => { closeMenu(); openStats(); });
     const mk = $('#menu-key'); if (mk) { mk.hidden = true; mk.addEventListener('click', () => { closeMenu(); openKey(); }); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.menuwrap')) closeMenu(); });
   }
@@ -2779,6 +2812,57 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       <div class="row-actions"><button class="btn ghost" type="button" id="pdf-close">Chiudi</button></div>`;
   }
   function pdfMsg(t, ok) { const el = $('#pdf-msg'); if (el) el.innerHTML = t ? `<div class="msg${ok ? ' ok' : ''}">${esc(t)}</div>` : ''; }
+
+  // ---------- statistiche ----------
+  const MS3 = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+  function yearData(y) {
+    const w = curW(); const mesi = []; const pz = {};
+    for (let m = 1; m <= 12; m++) {
+      const ym = y + '-' + String(m).padStart(2, '0'); const mm = monthOf(w.id, ym); const a = calcola(w, mm).agg;
+      const st = a.stFerMin + a.stFestMin;
+      mesi.push({ m, lav: a.lav, ord: a.ordMin, st, stFer: a.stFerMin, stFest: a.stFestMin, tot: a.ordMin + st });
+      a.giorni.forEach((r) => { if (r.t === 'L') { const k = (r.pz || '').trim() || 'Non indicata'; const o = pz[k] || (pz[k] = { n: 0, min: 0 }); o.n++; o.min += r.o + r.s; } });
+    }
+    return { mesi, pz: Object.keys(pz).map((k) => ({ k, n: pz[k].n, min: pz[k].min })).sort((a, b) => b.n - a.n || b.min - a.min) };
+  }
+  const hFmt = (min) => (min ? fmtHM(min) : '0:00');
+  function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v / p; return ([1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find((x) => f <= x + 1e-9) || 10) * p; }
+  function barChart(vals, layers, title) {
+    // vals: per mese array di minuti per layer; layers: [{c:'var(--accent)'}]
+    const W = 340, H = 150, L = 34, R = 6, T = 10, B = 24; const pw = W - L - R, ph = H - T - B;
+    const tot = vals.map((v) => v.reduce((x, y) => x + y, 0)); const mx = niceMax(Math.max.apply(null, tot) / 60); const bw = pw / 12;
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const v = mx * i / 4; const y = T + ph - ph * i / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1" opacity="${i ? 0.6 : 1}"/><text x="${L - 5}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="var(--muted)">${Math.round(v * 10) / 10}</text>`; }
+    vals.forEach((v, i) => {
+      let acc = 0; const x = L + i * bw + bw * 0.18; const w = bw * 0.64;
+      v.forEach((min, li) => { if (!min) return; const h = ph * (min / 60) / mx; const y = T + ph - ph * (acc / 60) / mx - h; acc += min; g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="2" fill="${layers[li].c}"/>`; });
+      g += `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${MS3[i]}</text>`;
+    });
+    return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>`;
+  }
+  function yearStatsHTML() {
+    const w = curW(); const y = S.stY; const D = yearData(y);
+    const tH = D.mesi.reduce((x, m) => x + m.tot, 0), tS = D.mesi.reduce((x, m) => x + m.st, 0), tG = D.mesi.reduce((x, m) => x + m.lav, 0);
+    const best = D.mesi.slice().sort((a, b) => b.tot - a.tot)[0];
+    const leg = (a) => `<div class="st-leg">${a.map((x) => `<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('')}</div>`;
+    const empty = tH === 0;
+    const mx = D.pz.length ? D.pz[0].n : 1; const top = D.pz.slice(0, 8); const rest = D.pz.slice(8);
+    const pzRows = top.map((p, i) => `<div class="st-row"><div class="st-rl"><span class="st-pn">${esc(p.k)}</span><span class="st-pv">${p.n} ${p.n === 1 ? 'giorno' : 'giorni'} · ${hFmt(p.min)} h</span></div><div class="st-bar"><b style="width:${Math.max(3, Math.round(p.n / mx * 100))}%;background:${i % 2 ? 'var(--tc-list)' : 'var(--accent)'}"></b></div></div>`).join('')
+      + (rest.length ? `<p class="st-note">+ altre ${rest.length} postazioni (${rest.reduce((x, p) => x + p.n, 0)} giorni)</p>` : '');
+    return `<h3>Statistiche</h3>
+      <p class="lead">${esc(w ? w.nome : '')}</p>
+      <div class="st-year"><button type="button" class="btn ghost" id="st-prev" aria-label="Anno precedente">‹</button><b>${y}</b><button type="button" class="btn ghost" id="st-next" aria-label="Anno successivo">›</button></div>
+      ${empty ? `<div class="msg">Nessun turno registrato nel ${y}.</div>` : ''}
+      <div class="st-tiles"><div><span>Ore lavorate</span><b>${hFmt(tH)}</b></div><div><span>Straordinari</span><b class="ot">${hFmt(tS)}</b></div><div><span>Giorni di lavoro</span><b>${tG}</b></div><div><span>Mese più carico</span><b>${tH ? MS3[best.m - 1] : '–'}</b></div></div>
+      <div class="lk-sec"><div class="lk-t">Ore lavorate per mese</div>${barChart(D.mesi.map((m) => [m.ord, m.st]), [{ c: 'var(--accent)' }, { c: 'var(--ot)' }], 'Ore lavorate al mese')}${leg([['var(--accent)', 'Ordinarie'], ['var(--ot)', 'Straordinari']])}</div>
+      <div class="lk-sec"><div class="lk-t">Straordinari per mese</div>${barChart(D.mesi.map((m) => [m.stFer, m.stFest]), [{ c: 'var(--ot)' }, { c: 'var(--fest)' }], 'Straordinari al mese')}${leg([['var(--ot)', 'Feriali'], ['var(--fest)', 'Festivi']])}<p class="st-note">Valori in ore.</p></div>
+      <div class="lk-sec"><div class="lk-t">Postazioni di servizio</div>${D.pz.length ? pzRows : '<p class="st-note">Nessuna postazione registrata.</p>'}</div>
+      <div class="row-actions"><button class="btn ghost" type="button" id="st-close">Chiudi</button></div>`;
+  }
+  function openStats() {
+    if (!curW()) { toast('Crea prima un lavoratore', true); return; }
+    S.dayG = null; if (!S.stY) S.stY = E.parseYM(S.ym).y; $('#modalbox').innerHTML = yearStatsHTML(); showModal($('#menu-btn'));
+  }
   function openPdf() {
     if (!curW()) { toast('Crea prima un lavoratore', true); return; }
     S.dayG = null; $('#modalbox').innerHTML = pdfHTML(); showModal($('#menu-btn'));
