@@ -600,7 +600,7 @@ button, .cell, .chip, summary { touch-action: manipulation; }
 }
 
 
-/* ---- Scadenziario ---- */
+/* ---- Scadenzario ---- */
 #scad { position: fixed; inset: 0; z-index: 45; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
 #scad[hidden] { display: none; }
 #scad .sc-top { display: flex; align-items: center; gap: 12px; padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -738,7 +738,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       <div class="status" id="status" role="status">Carico i dati…</div>
       <div class="menuwrap">
         <button class="dots" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
-        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-scad" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><span>Scadenziario titoli GpG</span></button><button role="menuitem" id="menu-stats" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Statistiche</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button></div>
+        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-scad" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><span>Scadenzario titoli GpG</span></button><button role="menuitem" id="menu-stats" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Statistiche</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button></div>
       </div>
     </div>
   </header>
@@ -1230,6 +1230,549 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     nuovoLavoratore, demoLavoratore, demoMese, stimaDetrazioni, irpefAnnua, BASI_IND, uid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Turnario = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/*
+ * Motore di calcolo "Scadenzario titoli GPG".
+ * Funzioni pure: nessun accesso a DOM, orologio o storage. L'oggi arriva sempre come parametro.
+ * Le date sono stringhe "AAAA-MM-GG". Ogni calcolo passa dai giorni UTC, così l'ora legale non sposta mai un giorno.
+ */
+window.ScadEngine = (function () {
+  const MS = 86400000;
+  const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+  const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+
+  /* ---------- date ---------- */
+  const pad = (n) => String(n).padStart(2, '0');
+  function daysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function parseISO(s) {
+    if (typeof s !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
+    return { y, m: mo, d };
+  }
+  const toISO = (o) => `${String(o.y).padStart(4, '0')}-${pad(o.m)}-${pad(o.d)}`;
+  const toDays = (o) => Math.round(Date.UTC(o.y, o.m - 1, o.d) / MS);
+  function fromDays(n) { const t = new Date(n * MS); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  const addDays = (o, n) => fromDays(toDays(o) + n);
+  function addMonths(o, n) {
+    const tot = o.y * 12 + (o.m - 1) + n;
+    const y = Math.floor(tot / 12), m = tot - y * 12 + 1;
+    return { y, m, d: Math.min(o.d, daysInMonth(y, m)) };
+  }
+  const diffDays = (a, b) => toDays(a) - toDays(b);
+  const weekday = (o) => new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay();
+  function formatIT(iso, withWeekday = true) {
+    const o = parseISO(iso);
+    if (!o) return '';
+    return `${withWeekday ? GIORNI[weekday(o)] + ' ' : ''}${o.d} ${MESI[o.m - 1]} ${o.y}`;
+  }
+
+  /* ---------- festività ---------- */
+  function pasqua(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+    return { y, m: mese, d: giorno };
+  }
+  const NAZIONALI = [[1, 1, 'Capodanno'], [1, 6, 'Epifania'], [4, 25, 'Liberazione'], [5, 1, 'Festa del lavoro'],
+    [6, 2, 'Festa della Repubblica'], [8, 15, 'Ferragosto'], [11, 1, 'Ognissanti'], [12, 8, 'Immacolata'],
+    [12, 25, 'Natale'], [12, 26, 'Santo Stefano']];
+  function festivitaDellAnno(y, locali) {
+    const mappa = new Map();
+    NAZIONALI.forEach(([m, d, n]) => mappa.set(toISO({ y, m, d }), n));
+    mappa.set(toISO(addDays(pasqua(y), 1)), "Lunedì dell'Angelo");
+    (locali || []).forEach((f) => mappa.set(toISO({ y, m: f.mm, d: f.dd }), f.nome));
+    return mappa;
+  }
+  function motivoNonLavorativo(o, locali) {
+    const w = weekday(o);
+    if (w === 0) return 'domenica';
+    if (w === 6) return 'sabato';
+    const f = festivitaDellAnno(o.y, locali).get(toISO(o));
+    return f || null;
+  }
+  /* Ultimo giorno lavorativo uguale o precedente a o. */
+  function giornoLavorativoPrecedente(o, locali) {
+    let cur = o;
+    for (let i = 0; i < 14; i++) {
+      if (!motivoNonLavorativo(cur, locali)) return cur;
+      cur = addDays(cur, -1);
+    }
+    return cur;
+  }
+
+  /* ---------- IBAN ---------- */
+  function ibanValido(iban) {
+    const s = String(iban).replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) return false;
+    if (s.startsWith('IT') && s.length !== 27) return false;
+    const r = s.slice(4) + s.slice(0, 4);
+    let resto = 0;
+    for (const ch of r) {
+      const v = ch >= '0' && ch <= '9' ? ch : String(ch.charCodeAt(0) - 55);
+      for (const c of v) resto = (resto * 10 + (+c)) % 97;
+    }
+    return resto === 1;
+  }
+
+  /* ---------- scheda Prefettura di Bari ---------- */
+  const SCHEDE = {
+    bari: {
+      id: 'bari',
+      nome: 'Prefettura di Bari',
+      ufficio: 'Polizia amministrativa, piazza Libertà 1, III piano',
+      ricevimento: 'Solo su appuntamento',
+      pec: 'polamministrativa.prefba@pec.interno.it',
+      festivitaLocali: [{ mm: 12, dd: 6, nome: 'San Nicola (da verificare)' }],
+      anticipoDecretoGiorni: 90,      // pagine "Rinnovo del decreto" e "Rinnovo di decreto e licenza"
+      anticipoLibrettoGiorni: 90,     // ipotesi: la pagina dice solo "prima della scadenza"
+      originaliTitoliGiorni: 30,      // copia titoli scaduti: originale 30 giorni dopo l'invio
+      fotoLibrettoGiorni: 10,         // foto autenticata in originale entro 10 giorni dall'invio
+      validitaDecretoMesi: 24,
+      validitaLibrettoMesi: 72,
+      provaTiroMesi: 4,               // Allegato D, 1.g (testo 2011)
+      certTsnMesi: 12,                // ipotesi: Allegato D 1.e "ogni anno"
+      fonti: [
+        { t: 'Guardia particolare giurata, Prefettura di Bari', u: 'https://prefettura.interno.gov.it/it/prefetture/bari/guardia-particolare-giurata', agg: '6 marzo 2024' },
+        { t: 'Area 1, ordine e sicurezza pubblica, Bari', u: 'https://prefettura.interno.gov.it/it/prefetture/bari/uffici/aree-e-servizi/area-1-ordine-e-sicurezza-pubblica-e-tutela-legalita-territoriale', agg: '' }
+      ],
+      pagine: {
+        decretoLicenza: { t: 'Rinnovo di decreto di nomina a G.P.G. e licenza di porto di pistola', agg: '6 marzo 2024', modello: 'D' },
+        decreto: { t: 'Rinnovo del decreto di riconoscimento della qualifica', agg: '6 marzo 2024', modello: 'C' },
+        libretto: { t: "Rinnovo del libretto di porto d'arma", agg: '21 luglio 2026', modello: 'E' }
+      },
+      iban: { valore: 'IT67S0100003245BE00000003UQ', intestatario: 'Tesoreria Provinciale dello Stato di Bari', capo: 'Capo X, capitolo 2383', causale: 'costo libretto porto d\'armi' },
+      documenti: {
+        decretoLicenza: [
+          { id: 'dl1', t: 'Modello D', d: 'Firmato dal datore di lavoro e controfirmato per accettazione da te. L\'istanza è in bollo (importo non indicato nella pagina).' },
+          { id: 'dl2', t: 'Copia dei titoli scaduti', d: 'Gli originali si consegnano 30 giorni dopo l\'invio della richiesta.' },
+          { id: 'dl3', t: 'Autocertificazione del datore di lavoro', d: 'Conferma l\'iscrizione a INPS e INAIL.' },
+          { id: 'dl4', t: 'Copia della carta d\'identità in corso di validità' },
+          { id: 'dl5', t: 'Certificato sanitario in bollo da 16,00 €', d: 'Condizioni psico-fisiche, uditive e visive, completo di certificato anamnestico del medico di fiducia.' },
+          { id: 'dl6', t: 'Certificato di idoneità al maneggio delle armi', d: 'Rilasciato da una sezione del Tiro a Segno Nazionale.' },
+          { id: 'dl7', t: 'Ricevuta del versamento di 7,75 €', d: 'Conto corrente postale n. 8003, tassa di concessione governativa (tassa ridotta).' },
+          { id: 'dl8', t: 'Autocertificazione di residenza e stato di famiglia', d: 'Articolo 46 del DPR 445/2000.' }
+        ],
+        decreto: [
+          { id: 'dc1', t: 'Modello C', d: 'Firmato dal datore di lavoro e controfirmato per accettazione da te.' },
+          { id: 'dc2', t: 'Copia del titolo scaduto', d: 'L\'originale si consegna 30 giorni dopo l\'invio della richiesta.' },
+          { id: 'dc3', t: 'Dichiarazione sostitutiva di residenza e cittadinanza', d: 'Articolo 46 del DPR 445/2000, sottoscritta da te.' },
+          { id: 'dc4', t: 'Autocertificazione del datore di lavoro', d: 'Conferma l\'iscrizione a INPS e INAIL.' },
+          { id: 'dc5', t: 'Copia della carta d\'identità in corso di validità' },
+          { id: 'dc6', t: 'Marca da bollo da 16,00 €', d: 'Si applica sul decreto rinnovato al momento del ritiro in Prefettura.' }
+        ],
+        libretto: [
+          { id: 'lb1', t: 'Modello E', d: 'Firmato dal datore di lavoro.' },
+          { id: 'lb2', t: 'Ricevuta del bonifico di 1,14 €', d: 'Causale "costo libretto porto d\'armi".' },
+          { id: 'lb3', t: 'Due foto tessera uguali, recenti, a capo scoperto', d: 'Una autenticata, da consegnare in originale entro 10 giorni dall\'invio.' },
+          { id: 'lb4', t: 'Copia del libretto in scadenza', d: 'L\'originale si consegna al ritiro in Prefettura.' }
+        ]
+      },
+      pagamenti: [
+        { id: 'p1', t: 'Tassa di concessione governativa (tassa ridotta)', importo: '7,75 €', via: 'Conto corrente postale n. 8003', quando: 'Rinnovo di decreto e licenza' },
+        { id: 'p2', t: 'Costo del libretto', importo: '1,14 €', via: 'Bonifico bancario', quando: 'Rinnovo del libretto', iban: true },
+        { id: 'p3', t: 'Marca da bollo', importo: '16,00 €', via: 'Sul decreto rinnovato, al ritiro', quando: 'Rinnovo del decreto (modello C)' },
+        { id: 'p4', t: 'Certificato sanitario in bollo', importo: '16,00 €', via: 'Marca da bollo sul certificato', quando: 'Rinnovo di decreto e licenza' }
+      ]
+    }
+  };
+
+  /* ---------- generazione della roadmap ---------- */
+  const DEFAULT_OPTS = { spostaSuLavorativi: true, anticipoPreparazione: 30 };
+
+  function evento(id, pratica, titolo, data, tipo, extra) {
+    return Object.assign({ id, pratica, titolo, data: toISO(data), tipo, stima: false, note: '', chiave: id + '|' + toISO(data) }, extra || {});
+  }
+
+  function costruisciRoadmap(input, scheda, oggiISO, optsIn) {
+    const opts = Object.assign({}, DEFAULT_OPTS, optsIn || {});
+    const oggi = parseISO(oggiISO);
+    const errori = [], avvisi = [], eventi = [];
+    if (!oggi) return { errori: [{ campo: 'oggi', msg: 'Data odierna non valida.' }], avvisi, eventi, prossima: null, pratiche: [] };
+    const loc = scheda.festivitaLocali;
+    const campo = (nome, valore, obbligatorio, mancante, visibile) => {
+      if (valore === undefined || valore === null || valore === '') {
+        if (obbligatorio) errori.push({ campo: nome, msg: `Inserisci ${mancante}.` });
+        return null;
+      }
+      const o = parseISO(valore);
+      if (!o) errori.push({ campo: nome, msg: `Data non valida: ${visibile}.` });
+      return o;
+    };
+    const dec = campo('decreto', input.decreto, true, 'la scadenza del decreto di nomina', 'scadenza del decreto');
+    const lic = input.armato ? campo('licenza', input.licenza, false, '', 'scadenza della licenza') : null;
+    const lib = input.armato ? campo('libretto', input.libretto, false, '', 'scadenza del libretto') : null;
+    const prova = campo('ultimaProva', input.ultimaProva, false, '', 'ultima prova di tiro');
+    const tsn = campo('certTsn', input.certTsn, false, '', 'rilascio del certificato TSN');
+    if (!input.armato && (input.licenza || input.libretto)) avvisi.push('Licenza e libretto riguardano il servizio armato: li ignoro finché il servizio armato è disattivato.');
+    if (prova && diffDays(prova, oggi) > 0) errori.push({ campo: 'ultimaProva', msg: "L'ultima prova di tiro non può essere nel futuro." });
+    if (tsn && diffDays(tsn, oggi) > 0) errori.push({ campo: 'certTsn', msg: 'Il certificato TSN non può essere rilasciato nel futuro.' });
+    const inviati = input.inviati || {};
+    const sent = (k) => (inviati[k] ? parseISO(inviati[k]) : null);
+
+    function termine(scad, giorni) {
+      const raw = addDays(scad, -giorni);
+      if (!opts.spostaSuLavorativi) return { data: raw, spostato: null };
+      const ok = giornoLavorativoPrecedente(raw, loc);
+      if (diffDays(ok, raw) === 0) return { data: raw, spostato: null };
+      return { data: ok, spostato: motivoNonLavorativo(raw, loc) };
+    }
+
+    const pratiche = [];
+
+    /* Pratica 1: decreto (+ licenza se servizio armato) */
+    if (dec) {
+      const armato = !!input.armato;
+      let E = dec;
+      let chiave = armato ? 'decretoLicenza' : 'decreto';
+      if (armato) {
+        if (!lic) avvisi.push('Licenza non inserita: calcolo il rinnovo sulla scadenza del decreto.');
+        else if (diffDays(lic, dec) !== 0) {
+          E = diffDays(lic, dec) < 0 ? lic : dec;
+          avvisi.push(`Decreto e licenza scadono in date diverse. Il rinnovo è contestuale, quindi uso la più vicina (${formatIT(toISO(E))}).`);
+        }
+      }
+      const pag = scheda.pagine[chiave];
+      const nomeTitoli = armato ? 'decreto e licenza' : 'decreto';
+      const anticipo = scheda.anticipoDecretoGiorni;
+      const T = termine(E, anticipo);
+      const P = addDays(T.data, -opts.anticipoPreparazione);
+      pratiche.push({ chiave, titolo: armato ? 'Rinnovo di decreto e licenza' : 'Rinnovo del decreto', modello: pag.modello, scadenza: toISO(E), termine: toISO(T.data) });
+
+      eventi.push(evento('dec-scadenza', chiave, `Scade il ${nomeTitoli}`, E, 'scadenza', { note: armato ? 'Senza decreto e porto d\'armi validi non puoi essere impiegato in servizio armato (Allegato D, punto 1.e).' : 'Senza decreto valido non puoi essere impiegato in servizio (Allegato D, punto 1.c).' }));
+      eventi.push(evento('dec-intermedio', chiave, 'Invia certificato anamnestico e idoneità al tiro', addMonths(E, -12), 'azione', { stima: true, note: `La pagina chiede questi documenti "nell'anno intermedio" tra le due scadenze, senza fissare un giorno. Uso l'anniversario, un anno prima della scadenza.` }));
+      eventi.push(evento('dec-prep', chiave, `Inizia a preparare la pratica (modello ${pag.modello})`, P, 'azione', { note: `Prenota visita medica e certificato TSN, e chiedi al datore di lavoro di preparare il modello. ${opts.anticipoPreparazione} giorni prima del termine di invio, tempo modificabile nelle impostazioni.`, stima: true }));
+      [14, 7, 1].forEach((g) => eventi.push(evento('dec-promemoria-' + g, chiave, g === 1 ? 'Ultimo giorno utile domani per inviare la richiesta' : `Mancano ${g} giorni al termine di invio`, addDays(T.data, -g), 'promemoria')));
+      eventi.push(evento('dec-termine', chiave, `Invia la richiesta di rinnovo di ${nomeTitoli}`, T.data, 'termine', { note: `La domanda va presentata almeno ${anticipo} giorni prima della scadenza.${T.spostato ? ` Il ${anticipo}° giorno cadrebbe di ${T.spostato}: ho anticipato al giorno lavorativo precedente.` : ''} Dopo l'invio hai ${scheda.originaliTitoliGiorni} giorni per consegnare gli originali dei titoli scaduti.` }));
+      const s = sent('decreto');
+      if (s) eventi.push(evento('dec-originali', chiave, 'Consegna gli originali dei titoli scaduti', addDays(s, scheda.originaliTitoliGiorni), 'termine', { note: `${scheda.originaliTitoliGiorni} giorni dopo l'invio del ${formatIT(toISO(s))}.` }));
+    }
+
+    /* Pratica 2: libretto (solo servizio armato) */
+    if (lib) {
+      const pag = scheda.pagine.libretto;
+      const H = giornoLavorativoPrecedente(addDays(lib, -1), loc);   // tassativo: "prima della scadenza"
+      const C = termine(lib, scheda.anticipoLibrettoGiorni);          // consigliato: stesso anticipo di decreto e licenza
+      const P = addDays(C.data, -14);
+      pratiche.push({ chiave: 'libretto', titolo: "Rinnovo del libretto di porto d'arma", modello: pag.modello, scadenza: toISO(lib), termine: toISO(H) });
+      eventi.push(evento('lib-scadenza', 'libretto', "Scade il libretto di porto d'arma", lib, 'scadenza'));
+      eventi.push(evento('lib-prep', 'libretto', 'Prepara foto, bonifico e copia del libretto', P, 'azione', { stima: true, note: 'Due foto tessera (una autenticata), bonifico da 1,14 € e copia del libretto in scadenza.' }));
+      eventi.push(evento('lib-consigliato', 'libretto', `Invia la richiesta del libretto (modello ${pag.modello}), data consigliata`, C.data, 'azione', { stima: true, note: `La pagina non indica un anticipo. Consiglio ${scheda.anticipoLibrettoGiorni} giorni, come per decreto e licenza.${C.spostato ? ` Il giorno cadrebbe di ${C.spostato}: anticipato al giorno lavorativo precedente.` : ''}` }));
+      [14, 7, 1].forEach((g) => eventi.push(evento('lib-promemoria-' + g, 'libretto', g === 1 ? 'Ultimo giorno utile domani per il libretto' : `Mancano ${g} giorni al termine per il libretto`, addDays(H, -g), 'promemoria')));
+      eventi.push(evento('lib-termine', 'libretto', `Ultimo giorno per inviare la richiesta del libretto`, H, 'termine', { note: 'La pagina chiede di presentare la domanda prima della scadenza del libretto.' }));
+      const s = sent('libretto');
+      if (s) eventi.push(evento('lib-foto', 'libretto', 'Consegna la foto autenticata in originale', addDays(s, scheda.fotoLibrettoGiorni), 'termine', { note: `${scheda.fotoLibrettoGiorni} giorni dopo l'invio del ${formatIT(toISO(s))}.` }));
+    }
+
+    /* Prove di tiro */
+    if (prova) {
+      const prossima = addMonths(prova, scheda.provaTiroMesi);
+      pratiche.push({ chiave: 'tiro', titolo: 'Prove di tiro', modello: null, scadenza: toISO(prossima), termine: toISO(prossima) });
+      [14, 7, 1].forEach((g) => eventi.push(evento('tiro-promemoria-' + g, 'tiro', g === 1 ? 'Prova di tiro: ultimo giorno utile domani' : `Prova di tiro tra ${g} giorni`, addDays(prossima, -g), 'promemoria')));
+      eventi.push(evento('tiro-prossima', 'tiro', 'Prova di tiro al poligono', prossima, 'termine', { stima: true, note: `Esercitazione almeno ogni ${scheda.provaTiroMesi} mesi, con almeno 50 colpi, da registrare sul libretto di tiro con la firma del datore di lavoro (Allegato D, punto 1.g, testo del 2011: conferma con il tuo istituto).` }));
+    }
+
+    /* Certificato TSN */
+    if (tsn) {
+      const scade = addMonths(tsn, scheda.certTsnMesi);
+      pratiche.push({ chiave: 'tsn', titolo: 'Certificato TSN', modello: null, scadenza: toISO(scade), termine: toISO(scade) });
+      [30, 7].forEach((g) => eventi.push(evento('tsn-promemoria-' + g, 'tsn', `Certificato TSN: mancano ${g} giorni`, addDays(scade, -g), 'promemoria')));
+      eventi.push(evento('tsn-rinnovo', 'tsn', 'Rinnova il certificato di idoneità al maneggio delle armi', scade, 'termine', { stima: true, note: 'Corso di tiro a segno annuale (Allegato D, punto 1.e). Il certificato serve valido nelle pratiche di rinnovo.' }));
+      const pr = pratiche.find((p) => p.chiave === 'decretoLicenza' || p.chiave === 'decreto');
+      if (pr && diffDays(scade, parseISO(pr.termine)) < 0) avvisi.push(`Il certificato TSN scade il ${formatIT(toISO(scade))}, prima del termine di invio del rinnovo (${formatIT(pr.termine)}): rinnovalo prima di presentare la pratica.`);
+    }
+
+    eventi.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.id < b.id ? -1 : 1));
+
+    const fatti = new Set(input.fatti || []);
+    eventi.forEach((e) => {
+      e.fatto = fatti.has(e.chiave);
+      e.giorni = diffDays(parseISO(e.data), oggi);
+      e.stato = stato(e, e.giorni);
+    });
+
+    const aperti = eventi.filter((e) => !e.fatto && e.tipo !== 'scadenza' && e.tipo !== 'promemoria' && !(e.stima && e.giorni < 0));
+    const inRitardo = aperti.filter((e) => e.giorni < 0);
+    let prossima = null;
+    if (inRitardo.length) prossima = inRitardo[0];
+    else prossima = aperti.find((e) => e.giorni >= 0) || null;
+
+    return { errori, avvisi, eventi, prossima, pratiche };
+  }
+
+  function stato(e, giorni) {
+    if (e.fatto) return 'fatto';
+    if (giorni < 0) return e.stima ? 'passato' : 'scaduto';
+    if (giorni <= 7) return 'urgente';
+    if (giorni <= 30) return 'vicino';
+    return 'ok';
+  }
+
+  function testoGiorni(g) {
+    if (g === 0) return 'oggi';
+    if (g === 1) return 'domani';
+    if (g === -1) return 'ieri';
+    return g > 0 ? `tra ${g} giorni` : `${-g} giorni fa`;
+  }
+
+  return { parseISO, toISO, addDays, addMonths, diffDays, weekday, formatIT, pasqua, festivitaDellAnno, motivoNonLavorativo,
+    giornoLavorativoPrecedente, ibanValido, SCHEDE, costruisciRoadmap, testoGiorni, DEFAULT_OPTS };
+})();
+
+
+
+/* Scadenzario titoli GpG: schermata integrata nell'app + promemoria e sveglie */
+(function () {
+  'use strict';
+  const E = window.ScadEngine; const scheda = E.SCHEDE.bari;
+  const KEY = 'turnario:scad';
+  const MESI_L = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  const GG = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+  const TIPO = { scadenza: 'Scadenza', termine: 'Termine', azione: 'Da fare', promemoria: 'Promemoria' };
+  const STATO = { scaduto: 'Scaduto', urgente: 'Urgente', vicino: 'In arrivo', ok: 'Pianificato', fatto: 'Fatto', passato: 'Trascorso' };
+  let ctx = { cap: () => null }; let root = null; let st = null; let built = false; let info = '';
+  let docOpen = {}; let passOpen = false; let syncT = null; let perm = null;
+
+  const oggi = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+  function h(tag, props) {
+    const el = document.createElement(tag);
+    if (props) Object.keys(props).forEach((k) => {
+      const v = props[k]; if (v === undefined || v === null || v === false) return;
+      if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, c) { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) { c.forEach((x) => add(el, x)); return; } el.appendChild(c.nodeType ? c : document.createTextNode(String(c))); }
+  const q = (s) => root.querySelector(s);
+
+  // ---------- dati ----------
+  function sample() {
+    const o = E.parseISO(oggi());
+    const fine = (x) => E.addDays(E.addMonths({ y: x.y, m: x.m, d: 1 }, 1), -1);
+    return { esempio: true, input: { armato: true, decreto: E.toISO(fine(E.addMonths(o, 6))), licenza: E.toISO(fine(E.addMonths(o, 6))), libretto: E.toISO(fine(E.addMonths(o, 40))), ultimaProva: E.toISO(E.addDays(o, -40)), certTsn: E.toISO(E.addMonths(o, -9)), inviati: { decreto: '', libretto: '' } },
+      opts: { spostaSuLavorativi: true, anticipoPreparazione: 30 }, fatti: [], checks: {}, rem: { notif: false, nt: '09:00', alarm: false, at: '07:30', ev: {} } };
+  }
+  function norm(o) {
+    const b = sample(); const s = { esempio: !!o.esempio, input: {}, opts: {}, fatti: [], checks: {}, rem: {} }; const i = o.input || {};
+    ['decreto', 'licenza', 'libretto', 'ultimaProva', 'certTsn'].forEach((k) => { s.input[k] = typeof i[k] === 'string' ? i[k] : ''; });
+    s.input.armato = i.armato !== false; const iv = i.inviati || {};
+    s.input.inviati = { decreto: typeof iv.decreto === 'string' ? iv.decreto : '', libretto: typeof iv.libretto === 'string' ? iv.libretto : '' };
+    const op = o.opts || {}; s.opts.spostaSuLavorativi = op.spostaSuLavorativi !== false; const p = parseInt(op.anticipoPreparazione, 10); s.opts.anticipoPreparazione = p >= 7 && p <= 90 ? p : 30;
+    s.fatti = Array.isArray(o.fatti) ? o.fatti.filter((x) => typeof x === 'string') : []; s.checks = o.checks && typeof o.checks === 'object' ? o.checks : {};
+    const r = o.rem || {}; const tm = (v, d) => (/^\d{2}:\d{2}$/.test(v || '') ? v : d);
+    s.rem = { notif: !!r.notif, nt: tm(r.nt, '09:00'), alarm: !!r.alarm, at: tm(r.at, '07:30'), ev: r.ev && typeof r.ev === 'object' ? r.ev : {} };
+    return s;
+  }
+  function load() { try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') return norm(o); } } catch (e) { /* ok */ } return sample(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ok */ } }
+  function result() {
+    const i = st.input;
+    return E.costruisciRoadmap({ armato: i.armato, decreto: i.decreto, licenza: i.licenza, libretto: i.libretto, ultimaProva: i.ultimaProva, certTsn: i.certTsn, inviati: i.inviati, fatti: st.fatti }, scheda, oggi(), st.opts);
+  }
+
+  // ---------- promemoria e sveglie ----------
+  function hash(s) { let x = 7; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x) % 2000000000 + 1; }
+  function at(iso, hm) { const o = E.parseISO(iso); const p = hm.split(':'); return new Date(o.y, o.m - 1, o.d, +p[0], +p[1], 0, 0); }
+  function items(res) {
+    const out = []; const now = Date.now(); const r = st.rem;
+    res.eventi.forEach((e) => {
+      if (e.fatto || e.giorni < 0) return;
+      const body = E.formatIT(e.data) + ' · ' + TIPO[e.tipo];
+      if (r.notif && e.tipo !== 'scadenza') { const d = at(e.data, r.nt); out.push({ id: hash(e.chiave + 'n'), ts: d.getTime(), title: e.titolo, body, alarm: false }); }
+      const want = (r.alarm && (e.tipo === 'termine' || e.tipo === 'scadenza')) || r.ev[e.chiave];
+      if (want) { const d = at(e.data, r.at); out.push({ id: hash(e.chiave + 'a'), ts: d.getTime(), title: e.titolo, body, alarm: true }); }
+    });
+    return out.filter((x) => x.ts > now).sort((a, b) => a.ts - b.ts).slice(0, 150);
+  }
+  function plugin() { const c = ctx.cap(); return c && c.ReminderBridge ? c.ReminderBridge : null; }
+  let lastN = { n: 0, a: 0 };
+  function sync() {
+    clearTimeout(syncT);
+    syncT = setTimeout(async () => {
+      try {
+        const p = plugin(); const it = items(result()); lastN = { n: it.filter((x) => !x.alarm).length, a: it.filter((x) => x.alarm).length };
+        if (p) await p.schedule({ items: JSON.stringify(it) });
+        paintInfo();
+      } catch (e) { /* ok */ }
+    }, 250);
+  }
+  async function readPerm() { const p = plugin(); if (!p) return; try { perm = await p.permissions(); } catch (e) { perm = null; } paintInfo(); }
+  function paintInfo() {
+    const el = root && root.querySelector('#sc-info'); if (!el) return;
+    const p = plugin(); const r = st.rem;
+    if (!r.notif && !r.alarm && !Object.keys(r.ev).length) { el.textContent = p ? 'Nessun promemoria attivo.' : 'Promemoria e sveglie sul telefono funzionano nell\u2019app installata. Qui puoi esportare gli eventi nel calendario.'; return; }
+    let t = lastN.n + ' notifiche e ' + lastN.a + ' sveglie programmate.';
+    if (p && perm && perm.notifications === false) t += ' Le notifiche sono bloccate: tocca “Consenti notifiche”.';
+    el.textContent = t;
+  }
+  async function enable() { const p = plugin(); if (!p) return; try { await p.requestPermissions(); } catch (e) { /* ok */ } setTimeout(readPerm, 1500); }
+  function ics() {
+    const it = items(result()); const z = (n) => String(n).padStart(2, '0');
+    const f = (t) => { const d = new Date(t); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + 'T' + z(d.getHours()) + z(d.getMinutes()) + '00'; };
+    const esc = (s) => String(s).replace(/[\\;,]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Turni GpG//Scadenzario//IT', 'CALSCALE:GREGORIAN'];
+    it.forEach((x) => { L.push('BEGIN:VEVENT', 'UID:scad-' + x.id + '@turnigpg', 'DTSTAMP:' + f(Date.now()), 'DTSTART:' + f(x.ts), 'DURATION:PT15M', 'SUMMARY:' + esc((x.alarm ? '⏰ ' : '') + x.title), 'DESCRIPTION:' + esc(x.body), 'BEGIN:VALARM', 'TRIGGER:PT0S', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(x.title), 'END:VALARM', 'END:VEVENT'); });
+    L.push('END:VCALENDAR'); return { text: L.join('\r\n'), n: it.length };
+  }
+  async function exportIcs() {
+    const o = ics(); if (!o.n) { say('Nessun evento futuro da esportare. Attiva prima promemoria o sveglie.'); return; }
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (!dl) { say('Salvataggio file non disponibile qui.'); return; }
+      await dl.save({ filename: 'Scadenzario-GpG.ics', data: new Blob([o.text], { type: 'text/calendar' }) }); say('File calendario salvato (' + o.n + ' eventi). Aprilo per aggiungerli al calendario.');
+    } catch (e) { say('Salvataggio annullato.'); }
+  }
+  function say(t) { info = t; const el = root.querySelector('#sc-msg'); if (el) el.textContent = t; }
+
+  // ---------- disegno ----------
+  const chip = (t, c) => h('span', { class: 'sc-chip' + (c ? ' c-' + c : ''), text: t });
+  function modified() { st.esempio = false; save(); render(); }
+  function segna(e) { const i = st.fatti.indexOf(e.chiave); if (i >= 0) st.fatti.splice(i, 1); else st.fatti.push(e.chiave); save(); render(); }
+  function fattoBox(e) {
+    const id = 'scf-' + e.chiave.replace(/[^a-z0-9]/gi, '_');
+    const can = (e.tipo === 'termine' || e.tipo === 'azione');
+    const alarmBtn = (e.giorni >= 0 && !e.fatto && (e.tipo === 'termine' || e.tipo === 'azione' || e.tipo === 'scadenza')) ? h('button', { type: 'button', class: 'sc-mini' + (st.rem.ev[e.chiave] ? ' on' : ''), 'aria-pressed': st.rem.ev[e.chiave] ? 'true' : 'false', text: st.rem.ev[e.chiave] ? 'Sveglia attiva' : 'Metti sveglia', onclick: () => { if (st.rem.ev[e.chiave]) delete st.rem.ev[e.chiave]; else { st.rem.ev[e.chiave] = true; enable(); } save(); render(); } }) : null;
+    return h('div', { class: 'sc-fb' }, can ? h('span', { class: 'sc-chk' }, h('input', { type: 'checkbox', id, checked: e.fatto ? true : null, onchange: () => segna(e) }), h('label', { for: id, text: 'Fatto' })) : null, alarmBtn);
+  }
+  function riga(e) {
+    const o = E.parseISO(e.data); const prom = e.tipo === 'promemoria';
+    return h('li', { class: 'sc-riga s-' + e.stato + (prom ? ' prom' : '') },
+      h('div', { class: 'sc-data' }, h('span', { class: 'gg', text: String(o.d) }), h('span', { class: 'mm', text: MESI[o.m - 1] }), h('span', { class: 'wd', text: GG[E.weekday(o)] })),
+      h('div', { class: 'sc-corpo' }, h('div', { class: 'sc-tit', text: e.titolo }),
+        h('div', { class: 'sc-meta' }, chip(TIPO[e.tipo]), ['scaduto', 'urgente', 'vicino', 'fatto'].indexOf(e.stato) >= 0 ? chip(STATO[e.stato], e.stato) : null, e.stima ? chip('Data indicativa') : null, h('span', { class: 'rel', text: e.fatto ? 'fatto' : E.testoGiorni(e.giorni) })),
+        !prom && e.note ? h('p', { class: 'sc-nota', text: e.note }) : null, prom ? null : fattoBox(e)));
+  }
+  function roadmap(res) {
+    const box = q('#sc-road'); box.textContent = '';
+    if (!res.eventi.length) { box.appendChild(h('p', { class: 'sc-nota', text: 'Inserisci la scadenza del decreto per vedere la roadmap.' })); return; }
+    const att = []; const pas = [];
+    res.eventi.forEach((e) => { const tr = e.giorni < 0 && (e.stato === 'passato' || e.stato === 'fatto' || e.tipo === 'promemoria'); (tr ? pas : att).push(e); });
+    const lista = (evs) => { const ol = h('ol', { class: 'sc-ol' }); let ult = ''; evs.forEach((e) => { const o = E.parseISO(e.data); const m = o.y + '-' + o.m; if (m !== ult) { ol.appendChild(h('li', { class: 'sc-mese', text: MESI_L[o.m - 1] + ' ' + o.y })); ult = m; } ol.appendChild(riga(e)); }); return ol; };
+    box.appendChild(att.length ? lista(att) : h('p', { class: 'sc-nota', text: 'Nessun evento in programma.' }));
+    if (pas.length) box.appendChild(h('details', { class: 'sc-det', open: passOpen ? true : null, ontoggle: function () { passOpen = this.open; } }, h('summary', { text: 'Già trascorsi (' + pas.length + ')' }), lista(pas)));
+  }
+  function prossima(res) {
+    const box = q('#sc-next'); box.textContent = ''; const e = res.prossima;
+    if (!e) { box.appendChild(h('div', { class: 'sc-card sc-pro' }, h('p', { class: 'sc-big', text: res.eventi.length ? 'Nessuna azione aperta' : 'Inserisci la scadenza del decreto' }), h('p', { class: 'sc-nota', text: res.eventi.length ? 'Hai segnato tutto come fatto.' : 'La prossima azione compare qui appena inserisci la data.' }))); return; }
+    const rit = e.giorni < 0;
+    box.appendChild(h('div', { class: 'sc-card sc-pro s-' + e.stato }, h('div', { class: 'sc-meta' }, chip(TIPO[e.tipo]), e.stato !== 'ok' ? chip(STATO[e.stato], e.stato) : null, e.stima ? chip('Data indicativa') : null),
+      h('p', { class: 'sc-big', text: e.titolo }), h('p', { class: 'sc-quando', text: E.formatIT(e.data) + ' · ' + (rit ? 'in ritardo di ' + (-e.giorni) + (e.giorni === -1 ? ' giorno' : ' giorni') : E.testoGiorni(e.giorni)) }),
+      rit ? h('p', { text: 'Il termine è passato. Contatta subito il datore di lavoro e l\u2019ufficio della Prefettura (PEC in fondo).' }) : null, e.note ? h('p', { class: 'sc-nota', text: e.note }) : null,
+      h('div', { class: 'sc-row' }, h('button', { type: 'button', class: 'btn primary', text: 'Segna come fatto', onclick: () => segna(e) }))));
+  }
+  function documenti(res) {
+    const box = q('#sc-docs'); box.textContent = '';
+    const pr = res.pratiche.filter((p) => scheda.documenti[p.chiave]);
+    if (!pr.length) { box.appendChild(h('p', { class: 'sc-nota', text: 'L\u2019elenco compare appena inserisci la scadenza del decreto.' })); return; }
+    pr.forEach((p, idx) => {
+      const docs = scheda.documenti[p.chiave]; const fatti = docs.filter((d) => st.checks[d.id]).length; const ul = h('ul', { class: 'sc-doc' });
+      docs.forEach((d) => { const id = 'scd-' + d.id; const on = !!st.checks[d.id]; ul.appendChild(h('li', { class: on ? 'fatto' : '' }, h('input', { type: 'checkbox', id, checked: on ? true : null, onchange: function () { if (this.checked) st.checks[d.id] = true; else delete st.checks[d.id]; save(); documenti(res); } }), h('div', null, h('label', { for: id, text: d.t }), d.d ? h('span', { class: 'sc-nota', text: d.d }) : null))); });
+      const open = (p.chiave in docOpen) ? docOpen[p.chiave] : idx === 0;
+      box.appendChild(h('div', { class: 'sc-card' }, h('details', { class: 'sc-det', open: open ? true : null, ontoggle: function () { docOpen[p.chiave] = this.open; } }, h('summary', null, p.titolo + '  ', chip('Modello ' + p.modello), h('span', { class: 'sc-prog', text: fatti + ' di ' + docs.length })), ul),
+        h('p', { class: 'sc-nota', text: 'Fonte: pagina “' + scheda.pagine[p.chiave].t + '”, aggiornata il ' + scheda.pagine[p.chiave].agg + '.' })));
+    });
+  }
+  async function copia(t, btn) { const old = btn.textContent; try { await navigator.clipboard.writeText(t); btn.textContent = 'Copiato'; } catch (e) { btn.textContent = 'Seleziona e copia'; } setTimeout(() => { btn.textContent = old; }, 1800); }
+  function pagamenti() {
+    const box = q('#sc-pag'); box.textContent = '';
+    scheda.pagamenti.forEach((p) => {
+      let extra = null;
+      if (p.iban) { const ib = scheda.iban; const ok = E.ibanValido(ib.valore); extra = h('div', null, h('div', { class: 'sc-row' }, h('span', { class: 'sc-mono', text: ib.valore }), h('button', { type: 'button', class: 'sc-mini', text: 'Copia IBAN', onclick: (ev) => copia(ib.valore, ev.currentTarget) })), h('span', { class: 'sc-nota', text: 'Intestato a ' + ib.intestatario + ', ' + ib.capo + '. Causale: “' + ib.causale + '”' }), ok ? null : h('span', { class: 'sc-nota', text: 'Il controllo formale dell\u2019IBAN non torna: copialo dal sito della Prefettura.' })); }
+      box.appendChild(h('div', { class: 'sc-pagr' }, h('div', { class: 'sc-imp', text: p.importo }), h('div', null, h('div', { class: 'sc-tit', text: p.t }), h('span', { class: 'sc-nota', text: p.via + ' · ' + p.quando }), extra)));
+    });
+  }
+  function info2() {
+    const dl = q('#sc-info2'); dl.textContent = '';
+    const ad = (a, b) => dl.appendChild(h('div', null, h('dt', { text: a }), h('dd', null, b)));
+    ad('Ufficio', scheda.ufficio); ad('Ricevimento', scheda.ricevimento);
+    ad('PEC', h('span', { class: 'sc-row' }, h('span', { class: 'sc-mono', text: scheda.pec }), h('button', { type: 'button', class: 'sc-mini', text: 'Copia', onclick: (ev) => copia(scheda.pec, ev.currentTarget) })));
+    scheda.fonti.forEach((f, i) => ad(i === 0 ? 'Fonti ufficiali' : '', h('a', { href: f.u, target: '_blank', rel: 'noopener', text: f.t })));
+    const ul = q('#sc-ver'); ul.textContent = '';
+    ['Pagine della Prefettura aggiornate al 6 marzo 2024 (decreto, licenza e qualifica) e al 21 luglio 2026 (libretto). Riguardale prima di ogni pratica.', 'Durata della licenza non indicata nelle pagine: inserisci la data stampata sul titolo.', 'Libretto: la pagina chiede di presentare la domanda prima della scadenza. I 90 giorni sono un anticipo consigliato.', 'Anno intermedio: la pagina non fissa il giorno. Uso l\u2019anniversario, un anno prima della scadenza del decreto.', 'Prova di tiro ogni 4 mesi e almeno 50 colpi: dall\u2019Allegato D del 2011. Conferma con il tuo istituto.', 'Certificato TSN con scadenza annuale: assunzione dal corso annuale dell\u2019Allegato D. Controlla la validità stampata.', 'Festivo locale: inserito il 6 dicembre (San Nicola) per Bari. Da verificare.'].forEach((t) => ul.appendChild(h('li', { text: t })));
+  }
+  function render() {
+    if (!built) return;
+    const res = result();
+    q('#sc-banner').hidden = !st.esempio;
+    ['decreto', 'licenza', 'libretto', 'ultimaProva', 'certTsn'].forEach((k) => { const el = q('#sc-err-' + k); el.textContent = ''; q('#sc-' + k).removeAttribute('aria-invalid'); });
+    res.errori.forEach((er) => { const el = q('#sc-err-' + er.campo); if (el) { el.textContent = er.msg; q('#sc-' + er.campo).setAttribute('aria-invalid', 'true'); } });
+    const av = q('#sc-av'); av.textContent = ''; res.avvisi.forEach((a) => av.appendChild(h('li', { text: a })));
+    prossima(res); roadmap(res); documenti(res); sync(); paintInfo();
+  }
+  function fill() {
+    ['decreto', 'licenza', 'libretto', 'ultimaProva', 'certTsn'].forEach((k) => { q('#sc-' + k).value = st.input[k] || ''; });
+    q('#sc-armato').checked = !!st.input.armato; q('#sc-inv-decreto').value = st.input.inviati.decreto || ''; q('#sc-inv-libretto').value = st.input.inviati.libretto || '';
+    q('#sc-lav').checked = !!st.opts.spostaSuLavorativi; q('#sc-prep').value = st.opts.anticipoPreparazione;
+    q('#sc-r-notif').checked = st.rem.notif; q('#sc-r-nt').value = st.rem.nt; q('#sc-r-alarm').checked = st.rem.alarm; q('#sc-r-at').value = st.rem.at;
+    root.querySelectorAll('[data-armato]').forEach((el) => { el.hidden = !st.input.armato; });
+  }
+  function field(id, lab, help, armato) { return h('div', { class: 'sc-campo', 'data-armato': armato ? '' : null }, h('label', { for: 'sc-' + id, text: lab }), h('input', { type: 'date', id: 'sc-' + id, min: '2000-01-01', max: '2100-12-31' }), h('span', { class: 'sc-nota', text: help }), h('span', { class: 'sc-err', id: 'sc-err-' + id, role: 'alert' })); }
+  function build() {
+    root.textContent = '';
+    const body = h('div', { class: 'sc-body' },
+      h('div', { class: 'sc-wrap' },
+        h('p', { class: 'sc-lede', text: 'Inserisci le scadenze stampate sui tuoi titoli. Roadmap dei rinnovi, documenti e pagamenti si calcolano da soli. Prefettura di Bari.' }),
+        h('section', null, h('h2', { text: 'Le tue scadenze' }), h('div', { class: 'sc-card sc-col' },
+          h('div', { class: 'sc-banner', id: 'sc-banner', hidden: true }, h('span', { text: 'Stai vedendo dati di esempio. Cambia le date con le tue scadenze.' }), h('button', { type: 'button', class: 'sc-mini', id: 'sc-miei', text: 'Inserisci le mie' })),
+          h('div', { class: 'sc-chk' }, h('input', { type: 'checkbox', id: 'sc-armato' }), h('label', { for: 'sc-armato', text: 'Servizio armato' })),
+          h('div', { class: 'sc-grid' }, field('decreto', 'Decreto di nomina, scade il', 'Data stampata sul decreto.'), field('licenza', 'Licenza di porto di pistola, scade il', 'Usa la data sulla licenza.', true), field('libretto', 'Libretto di porto d\u2019arma, scade il', 'Validità di sei anni.', true), field('ultimaProva', 'Ultima prova di tiro fatta il', 'Facoltativa. Promemoria ogni 4 mesi.'), field('certTsn', 'Certificato TSN rilasciato il', 'Facoltativa. Idoneità al maneggio delle armi.')),
+          h('details', { class: 'sc-det' }, h('summary', { text: 'Pratiche già inviate' }), h('div', { class: 'sc-grid' },
+            h('div', { class: 'sc-campo' }, h('label', { for: 'sc-inv-decreto', text: 'Richiesta di decreto e licenza inviata il' }), h('input', { type: 'date', id: 'sc-inv-decreto', min: '2000-01-01', max: '2100-12-31' }), h('span', { class: 'sc-nota', text: 'Calcola la consegna degli originali, 30 giorni dopo.' })),
+            h('div', { class: 'sc-campo', 'data-armato': '' }, h('label', { for: 'sc-inv-libretto', text: 'Richiesta del libretto inviata il' }), h('input', { type: 'date', id: 'sc-inv-libretto', min: '2000-01-01', max: '2100-12-31' }), h('span', { class: 'sc-nota', text: 'Calcola la foto autenticata, 10 giorni dopo.' })))),
+          h('details', { class: 'sc-det' }, h('summary', { text: 'Impostazioni' }), h('div', { class: 'sc-grid' },
+            h('div', { class: 'sc-chk' }, h('input', { type: 'checkbox', id: 'sc-lav' }), h('label', { for: 'sc-lav', text: 'Anticipa i termini al giorno lavorativo precedente' })),
+            h('div', { class: 'sc-campo' }, h('label', { for: 'sc-prep', text: 'Giorni di preparazione prima del termine' }), h('input', { type: 'number', id: 'sc-prep', inputmode: 'numeric', min: '7', max: '90' }), h('span', { class: 'sc-nota', text: 'Tra 7 e 90. Predefinito 30.' })))),
+          h('div', { class: 'sc-row' }, h('button', { type: 'button', class: 'sc-mini', id: 'sc-reset', text: 'Cancella i miei dati' }))),
+          h('ul', { class: 'sc-av', id: 'sc-av' })),
+        h('section', null, h('h2', { text: 'Promemoria e sveglie' }), h('div', { class: 'sc-card sc-col' },
+          h('div', { class: 'sc-chk' }, h('input', { type: 'checkbox', id: 'sc-r-notif' }), h('label', { for: 'sc-r-notif', text: 'Notifica promemoria per azioni, termini e avvisi' })),
+          h('div', { class: 'sc-campo sc-ora' }, h('label', { for: 'sc-r-nt', text: 'Ora della notifica' }), h('input', { type: 'time', id: 'sc-r-nt' })),
+          h('div', { class: 'sc-chk' }, h('input', { type: 'checkbox', id: 'sc-r-alarm' }), h('label', { for: 'sc-r-alarm', text: 'Sveglia nei giorni dei termini e delle scadenze' })),
+          h('div', { class: 'sc-campo sc-ora' }, h('label', { for: 'sc-r-at', text: 'Ora della sveglia' }), h('input', { type: 'time', id: 'sc-r-at' })),
+          h('p', { class: 'sc-nota', text: 'Puoi anche mettere la sveglia su un singolo evento della roadmap, con il tasto “Metti sveglia”.' }),
+          h('p', { class: 'sc-stato', id: 'sc-info' }), h('p', { class: 'sc-nota', id: 'sc-msg' }),
+          h('div', { class: 'sc-row' }, h('button', { type: 'button', class: 'sc-mini', id: 'sc-perm', text: 'Consenti notifiche' }), h('button', { type: 'button', class: 'sc-mini', id: 'sc-test', text: 'Prova notifica' }), h('button', { type: 'button', class: 'sc-mini', id: 'sc-ics', text: 'Esporta nel calendario' })))),
+        h('section', null, h('h2', { text: 'Prossima azione' }), h('div', { id: 'sc-next' })),
+        h('section', null, h('h2', { text: 'Roadmap' }), h('div', { id: 'sc-road' }), h('p', { class: 'sc-nota', text: 'Dopo ogni rinnovo inserisci la nuova scadenza stampata sul titolo ritirato: non la calcolo da sola perché dipende dalla data di rilascio.' })),
+        h('section', null, h('h2', { text: 'Documenti da preparare' }), h('div', { id: 'sc-docs', class: 'sc-col' })),
+        h('section', null, h('h2', { text: 'Pagamenti' }), h('div', { id: 'sc-pag' })),
+        h('section', null, h('h2', { text: 'Ufficio e fonti' }), h('dl', { class: 'sc-dl', id: 'sc-info2' })),
+        h('section', null, h('h2', { text: 'Da verificare prima di ogni pratica' }), h('ul', { class: 'sc-piano', id: 'sc-ver' })),
+        h('p', { class: 'sc-nota', text: 'Supporto organizzativo, non consulenza. L\u2019ultima parola spetta sempre alla Prefettura e al tuo datore di lavoro. Le date restano su questo telefono.' })));
+    root.appendChild(h('div', { class: 'sc-top' }, h('button', { type: 'button', class: 'sc-back', id: 'sc-back', 'aria-label': 'Indietro', html: null }, '\u2190'), h('h1', { text: 'Scadenzario titoli GpG' })));
+    root.appendChild(body);
+    built = true; info2(); pagamenti(); fill();
+    const bind = (id, fn) => { const el = q(id); el.addEventListener('input', fn); el.addEventListener('change', fn); };
+    ['decreto', 'licenza', 'libretto', 'ultimaProva', 'certTsn'].forEach((k) => bind('#sc-' + k, () => { st.input[k] = q('#sc-' + k).value; modified(); }));
+    q('#sc-armato').addEventListener('change', function () { st.input.armato = this.checked; root.querySelectorAll('[data-armato]').forEach((el) => { el.hidden = !st.input.armato; }); modified(); });
+    ['decreto', 'libretto'].forEach((k) => bind('#sc-inv-' + k, () => { st.input.inviati[k] = q('#sc-inv-' + k).value; modified(); }));
+    q('#sc-lav').addEventListener('change', function () { st.opts.spostaSuLavorativi = this.checked; modified(); });
+    q('#sc-prep').addEventListener('change', function () { const n = parseInt(this.value, 10); st.opts.anticipoPreparazione = n >= 7 && n <= 90 ? n : 30; this.value = st.opts.anticipoPreparazione; modified(); });
+    q('#sc-r-notif').addEventListener('change', function () { st.rem.notif = this.checked; if (this.checked) enable(); save(); render(); });
+    q('#sc-r-alarm').addEventListener('change', function () { st.rem.alarm = this.checked; if (this.checked) enable(); save(); render(); });
+    bind('#sc-r-nt', () => { const v = q('#sc-r-nt').value; if (/^\d{2}:\d{2}$/.test(v)) { st.rem.nt = v; save(); render(); } });
+    bind('#sc-r-at', () => { const v = q('#sc-r-at').value; if (/^\d{2}:\d{2}$/.test(v)) { st.rem.at = v; save(); render(); } });
+    q('#sc-miei').addEventListener('click', () => { st = norm({ input: { armato: st.input.armato }, opts: st.opts, rem: st.rem }); st.esempio = false; fill(); save(); render(); q('#sc-decreto').focus(); });
+    q('#sc-reset').addEventListener('click', function () { if (this.dataset.c !== '1') { this.dataset.c = '1'; this.textContent = 'Tocca ancora per confermare'; setTimeout(() => { this.dataset.c = ''; this.textContent = 'Cancella i miei dati'; }, 4000); return; } st = sample(); try { localStorage.removeItem(KEY); } catch (e) { /* ok */ } fill(); render(); this.dataset.c = ''; this.textContent = 'Cancella i miei dati'; });
+    q('#sc-perm').addEventListener('click', () => { if (!plugin()) { say('Le notifiche funzionano nell\u2019app installata sul telefono.'); return; } enable(); say('Conferma la richiesta di Android per le notifiche.'); });
+    q('#sc-test').addEventListener('click', async () => { const p = plugin(); if (!p) { say('La prova funziona nell\u2019app installata sul telefono.'); return; } try { await enable(); await p.test(); say('Tra pochi secondi dovrebbe arrivare una notifica di prova.'); } catch (e) { say('Non riesco a inviare la notifica di prova.'); } });
+    q('#sc-ics').addEventListener('click', exportIcs);
+    q('#sc-back').addEventListener('click', close);
+  }
+
+  function open() { if (!root) root = document.getElementById('scad'); if (!built) build(); root.hidden = false; root.scrollTop = 0; const b = root.querySelector('.sc-body'); if (b) b.scrollTop = 0; document.documentElement.classList.add('sc-open'); render(); readPerm(); }
+  function close() { if (root) root.hidden = true; document.documentElement.classList.remove('sc-open'); }
+  function isOpen() { return !!root && !root.hidden; }
+  function init(c) { ctx = c || ctx; root = document.getElementById('scad'); st = load(); sync(); }
+  window.Scad = { init, open, close, isOpen, sync };
+})();
 
 /* Generatore PDF minimale (A4, Helvetica) senza librerie esterne. */
 (function () {
@@ -2936,7 +3479,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   function wireMenu() {
     $('#menu-btn').addEventListener('click', (e) => { e.stopPropagation(); if ($('#menu').hidden) openMenu(); else closeMenu(); });
     $('#menu-look').addEventListener('click', () => { closeMenu(); openLook(); });
-    $('#menu-scad').addEventListener('click', () => { closeMenu(); try { window.Scad.open(); } catch (e) { toast('Scadenziario non disponibile', true); } });
+    $('#menu-scad').addEventListener('click', () => { closeMenu(); try { window.Scad.open(); } catch (e) { toast('Scadenzario non disponibile', true); } });
     $('#menu-pdf').addEventListener('click', () => { closeMenu(); openPdf(); });
     $('#menu-stats').addEventListener('click', () => { closeMenu(); openStats(); });
     const mk = $('#menu-key'); if (mk) { mk.hidden = true; mk.addEventListener('click', () => { closeMenu(); openKey(); }); }

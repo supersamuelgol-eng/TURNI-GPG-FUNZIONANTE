@@ -45,7 +45,34 @@ public class WidgetData {
         return PendingIntent.getActivity(c, 0, i, flags);
     }
 
+    // ricostruisce il contenitore (bordo, titolo) se i colori del tema sono cambiati
+    static void syncOuter(Context c, int wid, boolean shifts) {
+        try {
+            JSONObject d = load(c);
+            if (d == null) return;
+            JSONObject th = d.optJSONObject("th");
+            String sig = th == null ? "" : th.optString("accent") + th.optString("bg");
+            android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String k = "sig_" + wid;
+            if (sig.equals(sp.getString(k, ""))) return;
+            sp.edit().putString(k, sig).apply();
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            android.os.Bundle o = m.getAppWidgetOptions(wid);
+            m.updateAppWidget(wid, shifts ? ShiftsWidget.build(c, wid, o) : SummaryWidget.build(c, wid, o));
+        } catch (Throwable e) { /* ok */ }
+    }
+
+    static void refreshNow(Context c) { refresh(c); }
+
     static void refresh(Context c) {
+        refreshOnce(c);
+        try {
+            final Context cc = c.getApplicationContext();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { public void run() { refreshOnce(cc); } }, 900);
+        } catch (Throwable e) { /* ok */ }
+    }
+
+    static void refreshOnce(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         try {
             int[] a = m.getAppWidgetIds(new ComponentName(c, SummaryWidget.class));

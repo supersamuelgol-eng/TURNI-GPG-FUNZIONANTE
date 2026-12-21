@@ -30,7 +30,7 @@ public class ReminderBridgePlugin extends Plugin {
                 JSONObject it = a.getJSONObject(k);
                 long ts = it.getLong("ts");
                 if (ts <= now) continue;
-                ReminderReceiver.schedule(c, it.getInt("id"), ts, it.optString("title", "Scadenziario"), it.optString("body", ""), it.optBoolean("alarm", false));
+                ReminderReceiver.schedule(c, it.getInt("id"), ts, it.optString("title", "Scadenzario"), it.optString("body", ""), it.optBoolean("alarm", false));
             }
             sp.edit().putString("items", json).apply();
         } catch (Exception e) {
@@ -78,7 +78,7 @@ public class ReminderBridgePlugin extends Plugin {
 
     @PluginMethod
     public void test(PluginCall call) {
-        ReminderReceiver.schedule(getContext(), 424242, System.currentTimeMillis() + 8000, "Prova promemoria", "Le notifiche dello scadenziario funzionano.", false);
+        ReminderReceiver.schedule(getContext(), 424242, System.currentTimeMillis() + 8000, "Prova promemoria", "Le notifiche dello scadenzario funzionano.", false);
         call.resolve();
     }
 }

@@ -42,6 +42,7 @@ public class SummaryService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             d = WidgetData.load(c);
+            WidgetData.syncOuter(c, wid, false);
             for (int i = 0; i < vals.length; i++) vals[i] = "-";
             try {
                 if (d != null) {

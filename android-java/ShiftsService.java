@@ -13,7 +13,7 @@ import java.util.List;
 public class ShiftsService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return new Factory(getApplicationContext(), intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0));
     }
 
     static class Item {
@@ -30,8 +30,9 @@ public class ShiftsService extends RemoteViewsService {
         final Context c;
         final List<Item> items = new ArrayList<Item>();
         JSONObject d;
+        final int wid;
 
-        Factory(Context c) { this.c = c; }
+        Factory(Context c, int wid) { this.c = c; this.wid = wid; }
 
         @Override public void onCreate() { }
         @Override public void onDestroy() { items.clear(); }
@@ -40,6 +41,7 @@ public class ShiftsService extends RemoteViewsService {
         public void onDataSetChanged() {
             items.clear();
             d = WidgetData.load(c);
+            WidgetData.syncOuter(c, wid, true);
             String today = WidgetData.todayIso();
             Item t = new Item();
             t.type = 0; t.day = "OGGI"; t.main = "Apri l'app per caricare i turni";
