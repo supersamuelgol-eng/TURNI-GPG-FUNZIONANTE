@@ -48,13 +48,14 @@ public class WidgetData {
     static void refresh(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] a = m.getAppWidgetIds(new ComponentName(c, SummaryWidget.class));
-        for (int id : a) m.updateAppWidget(id, SummaryWidget.build(c, m.getAppWidgetOptions(id)));
+        for (int id : a) m.updateAppWidget(id, SummaryWidget.build(c, id, m.getAppWidgetOptions(id)));
+        if (a.length > 0) m.notifyAppWidgetViewDataChanged(a, R.id.sum_list);
         int[] s1 = m.getAppWidgetIds(new ComponentName(c, Shifts2x1Widget.class));
         for (int id : s1) m.updateAppWidget(id, ShiftsCompact.build(c, false));
         int[] s2 = m.getAppWidgetIds(new ComponentName(c, Shifts2x2Widget.class));
         for (int id : s2) m.updateAppWidget(id, ShiftsCompact.build(c, true));
         int[] b = m.getAppWidgetIds(new ComponentName(c, ShiftsWidget.class));
-        for (int id : b) m.updateAppWidget(id, ShiftsWidget.build(c, id));
+        for (int id : b) m.updateAppWidget(id, ShiftsWidget.build(c, id, m.getAppWidgetOptions(id)));
         if (b.length > 0) m.notifyAppWidgetViewDataChanged(b, R.id.sh_list);
     }
 
@@ -72,6 +73,42 @@ public class WidgetData {
     static void tint(android.widget.RemoteViews v, int id, int color, int alpha) {
         v.setInt(id, "setColorFilter", color | 0xFF000000);
         v.setInt(id, "setImageAlpha", alpha);
+    }
+
+
+    // bordo, fondo e lucido disegnati con i colori esatti del tema (niente filtri di colore)
+    static void frame(Context c, android.widget.RemoteViews v, int wdp, int hdp, int bg, int line, float radDp) {
+        try {
+            float dn = c.getResources().getDisplayMetrics().density;
+            int w = Math.max(60, Math.min(900, Math.round(wdp * dn)));
+            int h = Math.max(60, Math.min(1100, Math.round(hdp * dn)));
+            android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            float r = radDp * dn, sw = 1.6f * dn;
+            android.graphics.RectF rc = new android.graphics.RectF(sw / 2, sw / 2, w - sw / 2, h - sw / 2);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor((bg & 0xFFFFFF) | (0xDD << 24));
+            cv.drawRoundRect(rc, r, r, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(sw);
+            p.setColor((line & 0xFFFFFF) | (0xC0 << 24));
+            cv.drawRoundRect(rc, r, r, p);
+            v.setImageViewBitmap(R.id.w_bg, bm);
+            v.setViewVisibility(R.id.w_line, android.view.View.GONE);
+            v.setViewVisibility(R.id.w_gloss, android.view.View.GONE);
+        } catch (Throwable e) {
+            tint(v, R.id.w_bg, bg, 200);
+            tint(v, R.id.w_line, line, 170);
+        }
+    }
+
+    static void sizeOf(android.os.Bundle o, int[] wh) {
+        if (o == null) return;
+        int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wh[0]);
+        int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, wh[1]);
+        if (w > 0) wh[0] = w;
+        if (h > 0) wh[1] = h;
     }
 
     // "15,00-17,00" -> "15-17"

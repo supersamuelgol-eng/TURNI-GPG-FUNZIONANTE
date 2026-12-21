@@ -601,19 +601,22 @@ button, .cell, .chip, summary { touch-action: manipulation; }
 
 /* ---- aspetto Liquid Glass ---- */
 .lk-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html[data-look="glass"] body { background: var(--gbg), var(--bg); background-attachment: fixed; }
+html[data-look="glass"] body { background: var(--gbg), var(--bg); background-attachment: scroll; min-height: 100vh; }
 html[data-look="glass"] .card, html[data-look="glass"] .stat, html[data-look="glass"] details.panel, html[data-look="glass"] .days, html[data-look="glass"] .cal, html[data-look="glass"] .dropz,
 html[data-look="glass"] .modal .box, html[data-look="glass"] .menu, html[data-look="glass"] .pzpop, html[data-look="glass"] .lk-theme, html[data-look="glass"] .seg button, html[data-look="glass"] .bar,
 html[data-look="glass"] input[type=text], html[data-look="glass"] select, html[data-look="glass"] textarea, html[data-look="glass"] .tabs button:not([aria-selected="true"]), html[data-look="glass"] button.btn:not(.primary):not(.ghost) {
   background-color: color-mix(in srgb, var(--surface) var(--gpct), transparent);
   background-image: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%);
-  -webkit-backdrop-filter: blur(var(--gblur)) saturate(1.7); backdrop-filter: blur(var(--gblur)) saturate(1.7);
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.2), inset 0 -1px 0 var(--grim), inset -3px -4px 10px -6px var(--grim2), 0 10px 28px rgba(0,0,0,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 var(--grim), 0 4px 12px rgba(0,0,0,.14);
+}
+/* sfocatura solo sulle superfici sovrapposte (poche e leggere) */
+html[data-look="glass"] .modal .box, html[data-look="glass"] .menu, html[data-look="glass"] .pzpop, html[data-look="glass"] .bar {
+  -webkit-backdrop-filter: blur(var(--gblur)); backdrop-filter: blur(var(--gblur));
 }
 html[data-look="glass"] .cal, html[data-look="glass"] .days { overflow: hidden; }
 html[data-look="glass"] .bar { border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; }
-html[data-look="glass"] .modal { background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-look="glass"] .modal { background: rgba(0,0,0,.4); }
 html[data-look="glass"] .modal .box, html[data-look="glass"] .menu { border-radius: 24px; }
 html[data-look="glass"] .card, html[data-look="glass"] details.panel, html[data-look="glass"] .stat { border-radius: 18px; }
 html[data-look="glass"] .cal, html[data-look="glass"] .days { border-radius: 20px; }
@@ -621,19 +624,18 @@ html[data-look="glass"] button.btn { border-radius: 999px; }
 html[data-look="glass"] button.btn.primary, html[data-look="glass"] .btn.save {
   background-image: linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,0) 55%);
   border: 1px solid rgba(255,255,255,.55);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.14), 0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.14), 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
-html[data-look="glass"] .btn.save { box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.14), 0 10px 26px color-mix(in srgb, var(--save) 45%, transparent); }
+html[data-look="glass"] .btn.save { box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.14), 0 4px 12px color-mix(in srgb, var(--save) 40%, transparent); }
 html[data-look="glass"] .tabs button { border-radius: 22px; border-width: 1px; }
-html[data-look="glass"] .tabs button[aria-selected="true"] { background-image: linear-gradient(165deg, rgba(255,255,255,.5), rgba(255,255,255,0) 55%); border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px color-mix(in srgb, var(--tc) 45%, transparent); }
+html[data-look="glass"] .tabs button[aria-selected="true"] { background-image: linear-gradient(165deg, rgba(255,255,255,.5), rgba(255,255,255,0) 55%); border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 10px color-mix(in srgb, var(--tc) 40%, transparent); }
 html[data-look="glass"] .cal-head div { background: transparent; }
 html[data-look="glass"] .cell:hover { background: rgba(255,255,255,.14); }
 html[data-look="glass"] .cell.fest { background: color-mix(in srgb, var(--fest) 16%, transparent); }
-html[data-look="glass"] h1 { text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
 html[data-look="glass"] .lk-theme[aria-checked="true"], html[data-look="glass"] .seg button[aria-checked="true"] { background-color: color-mix(in srgb, var(--accent) 24%, transparent); border-color: var(--accent); }
 .seg.s3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .seg.s3 button { padding: 8px 4px; font-size: 13px; }
-html[data-look="glass"] .monthnav { background-color: color-mix(in srgb, var(--surface) var(--gpct), transparent); background-image: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,0) 50%); -webkit-backdrop-filter: blur(var(--gblur)) saturate(1.7); backdrop-filter: blur(var(--gblur)) saturate(1.7); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 22px rgba(0,0,0,.18); }
+html[data-look="glass"] .monthnav { background-color: color-mix(in srgb, var(--surface) var(--gpct), transparent); background-image: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,0) 50%); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 8px 22px rgba(0,0,0,.18); }
 html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.18); }
 .st-year { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .st-year b { font-size: 18px; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -2648,7 +2650,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       shifts.push({ d: ym + '-' + p2x(d.getDate()), lab: DS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()], t: TLONG[x.t] || '', r: x.t === 'L' ? (x.or || '') : '', pz: x.t === 'L' ? (x.pz || '') : '', sg: x.t === 'L' ? segsOf(x).map((q) => ({ r: q.or, pz: q.pz })) : [], h: x.t === 'L' ? (fmtHM((x.o || 0) + (x.s || 0)) || '') : '', sv: !!x.sv, n: !!x.n });
     }
     return { ym: MESI[d0(now)] + ' ' + now.getFullYear(), ymk: ymNow, th, nome: w.nome, upd: Date.now(),
-      stats: [String(a.lav), h(a.ordMin + st), h(a.ordMin), h(st), h(a.stFerMin), h(a.stFestMin), String(a.notte), String(a.festLav), String(a.riposoNG), String(a.permL), String(a.sup), String(a.MA + a.PE)], shifts };
+      stats: [String(a.lav), h(a.ordMin + st), h(a.ordMin), h(st), h(a.stFerMin), h(a.stFestMin), String(a.notte), String(a.festLav), String(a.riposoNG), String(a.permL), String(a.MA + a.PE), String(a.FE), String(a.sup), String(a.tl || 0)], shifts };
   }
   const d0 = (d) => d.getMonth();
   function widgetTheme() {
@@ -2656,7 +2658,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const hex = (name, def) => {
       try { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = cs.getPropertyValue('--' + name).trim() || def; cx.fillRect(0, 0, 1, 1); const p = cx.getImageData(0, 0, 1, 1).data; return '#' + [p[0], p[1], p[2]].map((n) => n.toString(16).padStart(2, '0')).join(''); } catch (e) { return def; }
     };
-    return { bg: hex('surface', '#152038'), tile: hex('surface2', '#1b2846'), line: hex('accent', '#45c4a8'), accent: hex('accent', '#45c4a8'), ink: hex('ink', '#e7edf8'), muted: hex('muted', '#9aa8c2'), ot: hex('ot', '#f0a35f'), soft: hex('accent-soft', '#14352f'), edge: hex('line', '#2a3857') };
+    return { bg: hex('surface', '#152038'), tile: hex('surface2', '#1b2846'), line: hex('accent', '#45c4a8'), accent: hex('accent', '#45c4a8'), ink: hex('ink', '#e7edf8'), muted: hex('muted', '#9aa8c2'), ot: hex('ot', '#f0a35f'), soft: hex('accent-soft', '#14352f'), edge: hex('line', '#2a3857'), par: hex('tc-par', '#7c3aed'), tl: '#3b82f6' };
   }
   let wgT = null;
   function pushWidget() {
@@ -2788,7 +2790,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const sem = dk ? SEMI_D : SEMI_L;
     return Object.assign({}, sem, { bg: P.base[0], surface: P.sf, surface2: P.sf2, ink: dk ? '#f2f8ff' : '#1b2236', muted: dk ? '#a9c0d4' : '#5a6580', line: dk ? 'rgba(255,255,255,.24)' : 'rgba(255,255,255,.9)',
       accent: P.acc, 'accent-soft': hexA(P.acc, 0.22), 'on-accent': dk ? '#031018' : '#ffffff', shadow: '0 10px 28px rgba(0,0,0,.2)', 'tc-cal': P.tc[0], 'tc-list': P.tc[1], 'tc-slip': P.tc[2], 'tc-par': P.tc[3], 'on-t': dk ? '#06121c' : '#ffffff',
-      glowpct: '40%', glowblur: '14px', gbg: g, gpct: ['36%', '55%', '80%'][L.gd] || '55%', gblur: ['12px', '22px', '30px'][L.gd] || '22px',
+      glowpct: '40%', glowblur: '14px', gbg: g, gpct: ['50%', '66%', '86%'][L.gd] || '66%', gblur: ['8px', '12px', '16px'][L.gd] || '12px',
       grim: L.gi ? hexA(P.b[1], dk ? 0.6 : 0.5) : 'rgba(255,255,255,.12)', grim2: L.gi ? hexA(P.b[0], dk ? 0.55 : 0.45) : 'rgba(255,255,255,.1)' });
   }
   const hostDark = () => {
@@ -2798,7 +2800,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   };
   let lookKeys = [];
   function applyLook() {
-    try { pushWidget(); } catch (e) { /* ok */ }
+    try { setTimeout(pushWidget, 50); } catch (e) { /* ok */ }
     const L = S.look; const root = document.documentElement;
     lookKeys.forEach((k) => root.style.removeProperty('--' + k)); lookKeys = [];
     root.style.removeProperty('color-scheme');

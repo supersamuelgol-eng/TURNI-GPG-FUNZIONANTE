@@ -15,9 +15,7 @@ public class ShiftsCompact {
         int accent = WidgetData.col(d, "accent", "#45c4a8");
         int ink = WidgetData.col(d, "ink", "#e7edf8");
         int muted = WidgetData.col(d, "muted", "#9aa8c2");
-        WidgetData.tint(v, R.id.w_bg, bg, 170);
-        WidgetData.tint(v, R.id.w_line, accent, 130);
-        v.setInt(R.id.w_gloss, "setImageAlpha", 150);
+        WidgetData.frame(c, v, 180, big ? 180 : 60, bg, accent, big ? 26f : 22f);
         String today = WidgetData.todayIso();
         String dayLab = "OGGI";
         String main = "Apri l'app";
