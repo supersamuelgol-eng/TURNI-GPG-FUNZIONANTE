@@ -665,6 +665,12 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
 .bk-opt small { color: var(--muted); font-size: 12px; }
 .bk-copy { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
 #bk { width: 100%; min-height: 90px; }
+.cell .flg i.t, .legend i.t { color: #3b82f6; border-color: #3b82f6; }
+.stat.sv { border-color: var(--tc-par); background: color-mix(in srgb, var(--tc-par) 12%, var(--surface)); }
+.stat.sv b, .stat.sv span { color: var(--tc-par); }
+.stat.tl { border-color: #3b82f6; background: color-mix(in srgb, #3b82f6 12%, var(--surface)); }
+.stat.tl b, .stat.tl span { color: #3b82f6; }
+.stat.sv span, .stat.tl span { display: flex; align-items: center; gap: 6px; }
 </style>
 
 <div class="wrap">
@@ -814,13 +820,13 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     const { y, m } = parseYM(mese.ym);
     const n = giorniNelMese(y, m);
     const a = { lav: 0, FE: 0, PE: 0, MA: 0, AN: 0, R: 0, ordMin: 0, stFerMin: 0, stFestMin: 0, ordFestMin: 0,
-      festLav: 0, sup: 0, riposoNG: 0, permL: 0, notte: 0, domMin: 0, giorniMese: n, giorni: [] };
+      festLav: 0, sup: 0, tl: 0, riposoNG: 0, permL: 0, notte: 0, domMin: 0, giorniMese: n, giorni: [] };
     for (let g = 1; g <= n; g++) {
       const d = (mese.giorni && mese.giorni[g]) || null;
       const inf = infoGiorno(mese.ym, g, w.patrono);
       const fest = d && typeof d.f === 'boolean' ? d.f : inf.festivoAuto;
       const row = { g, ...inf, festivo: fest, t: d ? d.t : '', o: d ? d.o || 0 : 0, s: d ? d.s || 0 : 0,
-        r: !!(d && d.r), p: !!(d && d.p), nt: !!(d && d.n), sv: !!(d && d.sv), pz: d && d.pz ? String(d.pz) : '', or: d && d.or ? String(d.or) : '', sg: d && Array.isArray(d.sg) && d.sg.length > 1 ? d.sg : null };
+        r: !!(d && d.r), p: !!(d && d.p), nt: !!(d && d.n), sv: !!(d && d.sv), tl: !!(d && d.tl), pz: d && d.pz ? String(d.pz) : '', or: d && d.or ? String(d.or) : '', sg: d && Array.isArray(d.sg) && d.sg.length > 1 ? d.sg : null };
       a.giorni.push(row);
       if (!d || !d.t) continue;
       if (d.t === 'L') {
@@ -831,6 +837,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
         if (row.p) a.permL++;
         if (row.nt) a.notte++;
         if (row.sv) a.sup++;
+        if (row.tl) a.tl++;
         if (inf.domenica) a.domMin += row.o + row.s;
       } else if (a[d.t] !== undefined) a[d.t]++;
     }
@@ -1553,7 +1560,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, 'it'));
   }
   const pzList = () => '';
-  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\b(?:via|viale)\s+(?:enzo|e\.?)\s*ferrari\b[\s,.]*(?:s\.?n\.?c?\.?(?=[\s,.]|$))?[\s,.]*(?:bari\b)?[\s,.]*(?:70\d{3}\b)?[\s,.]*(?:\(?\bba\b\)?)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
+  const cleanPz = (v) => String(v || '').replace(/^\s*aeroporti\s+di\s+puglia(\s+s\.?\s*p\.?\s*a\.?)?\s*[-–—:]\s*/i, '').replace(/[\s,;-]*\b(?:via|viale)\s+(?:enzo|e\.?)\s*ferrari\b[\s,.]*(?:s\.?n\.?c?\.?(?=[\s,.]|$))?[\s,.]*(?:bari\b)?[\s,.]*(?:70\d{3}\b)?[\s,.]*(?:\(?\bba\b\)?)?/ig, ' ').replace(/[\s,;-]*(?:\bbari\b[\s,]*)?\bvia\s+c\s*\.?\s*\/?\s*\.?\s*aeroporto\b[\s,.]*(?:s\.?n\.?c?\.?(?=[\s,.]|$))?[\s,.]*(?:bari\b)?[\s,.]*\(?(?:70\d{3}\b)?[\s,.]*(?:\bba\b)?\)?/ig, ' ').replace(/\s{2,}/g, ' ').trim();
   const PZ_SEL = '[data-md="pz"], [data-f="pz"], [data-sg="pz"], #fill-pz';
   const pzPop = { el: null, input: null };
   function pzClose() { if (pzPop.el) { pzPop.el.remove(); pzPop.el = null; } pzPop.input = null; }
@@ -1584,6 +1591,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   window.addEventListener('resize', pzClose);
 
   // ---------- TURNI ----------
+  const tlFromPz = (v) => /team\s*leader/i.test(String(v || ''));
   const svFromPz = (v) => /(^|[^a-z0-9])(spv|supervisor[ei]?)([^a-z0-9]|$)/i.test(String(v || ''));
   function parseRange(str) {
     const m = String(str || '').trim().toLowerCase().match(/^(\d{1,2})(?:\s*[,.:h]\s*(\d{1,2}))?\s*(?:-|–|—|\/|a|alle)\s*(\d{1,2})(?:\s*[,.:h]\s*(\d{1,2}))?$/);
@@ -1620,7 +1628,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     if (!Array.isArray(d.sg)) d.sg = segsOf(d);
     if (!d.sg.length) d.sg.push({ pz: '', or: '' });
     const x = d.sg[i]; if (!x) return false; val = String(val || '').trim();
-    if (f === 'pz') { val = cleanPz(val).slice(0, 80); const old = x.pz; if (val === old) return false; x.pz = val; recalcSegs(d, w, false); if (val && svFromPz(val)) d.sv = true; saveM(); return true; }
+    if (f === 'pz') { val = cleanPz(val).slice(0, 80); const old = x.pz; if (val === old) return false; x.pz = val; recalcSegs(d, w, false); if (val && svFromPz(val)) d.sv = true; if (val && tlFromPz(val)) d.tl = true; saveM(); return true; }
     if (!val) { if (!x.or) return false; x.or = ''; recalcSegs(d, w, true); saveM(); return true; }
     const r = parseRange(val); if (!r) { S.orBad = { i, raw: val }; return false; }
     const nv = fmtRange(r); if (nv === x.or) return false;
@@ -1638,9 +1646,9 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     d.sg.splice(i, 1); S.orBad = null; recalcSegs(d, w, true); if (d.sg.length < 2 && !d.sg.length) delete d.sg; saveM(); renderDayModal();
   }
   function onSgChange(el) {
-    const f = el.dataset.sg; const i = +el.dataset.i; S.orBad = null; sgEdit(i, f, el.value);
+    const f = el.dataset.sg; const i = +el.dataset.i; S.orBad = null; if (f === 'pz') el.value = cleanPz(el.value); sgEdit(i, f, el.value);
     if (f === 'or') renderDayModal();
-    else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; refreshStatsSoft(); }
+    else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; const c2 = document.querySelector('#modalbox [data-md="tl"]'); if (c2 && d1) c2.checked = !!d1.tl; refreshStatsSoft(); }
   }
   function dayHTML(row) {
     const g = row.g; const multi = !!(row.sg && row.sg.length > 1);
@@ -1663,6 +1671,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
         <label class="chip"><input type="checkbox" data-f="p"${row.p ? ' checked' : ''}>Permesso lav.</label>
         <label class="chip"><input type="checkbox" data-f="n"${row.nt ? ' checked' : ''}>Notte</label>
         <label class="chip"><input type="checkbox" data-f="sv"${row.sv ? ' checked' : ''}>Supervisore</label>
+        <label class="chip"><input type="checkbox" data-f="tl"${row.tl ? ' checked' : ''}>Team Leader</label>
         <input type="text" class="pzin orin" data-f="or" maxlength="14" placeholder="Orario es. 22,00-06,00" aria-label="Orario servizio giorno ${g}" value="${esc(row.or)}"${multi ? ' readonly title="Più postazioni: modifica dal dettaglio del giorno"' : ''}>
         <input type="text" class="pzin" data-f="pz" maxlength="80" placeholder="Postazione" aria-label="Postazione giorno ${g}" value="${esc(row.pz)}"${multi ? ' readonly title="Più postazioni: modifica dal dettaglio del giorno"' : ''}>
       </div></div>`;
@@ -1672,7 +1681,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     el.className = 'day' + (row.domenica ? ' dom' : '') + (t === 'L' && row.festivo ? ' fest' : '') + (!t ? ' empty' : t !== 'L' ? ' off' : '') + (t ? ' tp-' + t : '');
     const set = (f, v, isCheck) => { const x = el.querySelector('[data-f="' + f + '"]'); if (!x) return; if (isCheck) x.checked = !!v; else x.value = v; };
     set('t', t); set('o', fmtHM(row.o)); set('s', fmtHM(row.s));
-    set('or', row.or); set('pz', row.pz); set('f', row.festivo, true); set('r', row.r, true); set('p', row.p, true); set('n', row.nt, true); set('sv', row.sv, true);
+    set('or', row.or); set('pz', row.pz); set('f', row.festivo, true); set('r', row.r, true); set('p', row.p, true); set('n', row.nt, true); set('sv', row.sv, true); set('tl', row.tl, true);
     el.querySelector('.tot').textContent = t === 'L' ? fmtHM(row.o + row.s) : '';
   }
   function statsHTML(c) {
@@ -1690,8 +1699,10 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       <div class="stat"><span>Lavoro nei festivi</span><b>${a.festLav}</b></div>
       <div class="stat"><span>Riposi non goduti</span><b>${a.riposoNG}</b></div>
       <div class="stat"><span>Permessi lavorati</span><b>${a.permL}</b></div>
-      <div class="stat"><span>Supervisore</span><b>${a.sup}</b></div>
-      <div class="stat"><span>Malattia / permessi</span><b>${a.MA + a.PE}</b></div></div>`;
+      <div class="stat"><span>Malattia / permessi</span><b>${a.MA + a.PE}</b></div>
+      <div class="stat"><span>Ferie</span><b>${a.FE}</b></div>
+      <div class="stat sv"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Supervisore</span><b>${a.sup}</b></div>
+      <div class="stat tl"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></svg>Team Leader</span><b>${a.tl}</b></div></div>`;
   }
   function viewTurni() {
     const w = curW(); const m = curM(); const c = calcola(w, m);
@@ -1729,7 +1740,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       else {
         d = d || (m.giorni[key] = {}); d.t = el.value;
         if (d.t === 'L') { if (!d.o) { d.o = parseHM(w.turno.ord); d.s = parseHM(w.turno.str); } }
-        else { d.o = 0; d.s = 0; delete d.r; delete d.p; delete d.n; delete d.f; delete d.sv; delete d.pz; delete d.or; delete d.sg; }
+        else { d.o = 0; d.s = 0; delete d.r; delete d.p; delete d.n; delete d.f; delete d.sv; delete d.tl; delete d.pz; delete d.or; delete d.sg; }
       }
     } else if (d) {
       if (f === 'o' || f === 's') d[f] = parseHM(el.value);
@@ -1745,7 +1756,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
           }
         }
       }
-      else if (f === 'pz') { const v = cleanPz(el.value).slice(0, 80); const old = d.pz || ''; if (v) d.pz = v; else delete d.pz; if (v && v !== old && svFromPz(v)) d.sv = true; }
+      else if (f === 'pz') { const v = cleanPz(el.value).slice(0, 80); const old = d.pz || ''; if (v) d.pz = v; else delete d.pz; if (v && v !== old && svFromPz(v)) d.sv = true; if (v && v !== old && tlFromPz(v)) d.tl = true; }
       else if (f === 'f') { const auto = E.infoGiorno(S.ym, g, w.patrono).festivoAuto; if (el.checked === auto) delete d.f; else d.f = el.checked; }
       else d[f] = el.checked;
     }
@@ -1768,7 +1779,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       const inf = E.infoGiorno(S.ym, g, w.patrono);
       if (!days.includes(inf.dow)) continue;
       if (onlyEmpty && m.giorni[g] && m.giorni[g].t) continue;
-      m.giorni[g] = t === 'L' ? Object.assign({ t, o, s }, pz ? { pz } : {}, pz && svFromPz(pz) ? { sv: true } : {}) : { t };
+      m.giorni[g] = t === 'L' ? Object.assign({ t, o, s }, pz ? { pz } : {}, pz && svFromPz(pz) ? { sv: true } : {}, pz && tlFromPz(pz) ? { tl: true } : {}) : { t };
     }
     
     saveM(); renderView(); renderBar();
@@ -1790,7 +1801,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
         inner += `<span class="hrs">${fmtHM(r.o) || '0:00'}</span>`;
         if (r.s) inner += `<span class="ot">+${fmtHM(r.s)}</span>`;
         if (r.pz) inner += `<span class="pz" title="${esc(r.pz)}">${esc(r.pz)}</span>`;
-        const fl = (r.nt ? '<i class="n" title="Notte">N</i>' : '') + (r.r ? '<i class="r" title="Riposo non goduto">R</i>' : '') + (r.p ? '<i class="p" title="Permesso lavorato">P</i>' : '') + (r.sv ? '<i class="s" title="Supervisore">S</i>' : '');
+        const fl = (r.nt ? '<i class="n" title="Notte">N</i>' : '') + (r.r ? '<i class="r" title="Riposo non goduto">R</i>' : '') + (r.p ? '<i class="p" title="Permesso lavorato">P</i>' : '') + (r.sv ? '<i class="s" title="Supervisore">S</i>' : '') + (r.tl ? '<i class="t" title="Team Leader">TL</i>' : '');
         if (fl) inner += `<span class="flg">${fl}</span>`;
         lab += ', lavoro ' + fmtHM(r.o + r.s) + (r.pz ? ', postazione ' + r.pz : '');
       } else if (r.t) { inner += `<span class="tp ${r.t}">${TSHORT[r.t]}</span>`; lab += ', ' + TSHORT[r.t]; }
@@ -1798,7 +1809,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       cells += `<button type="button" class="${cls.join(' ')}" style="--d:${r.g}" data-cal="${r.g}" aria-label="${esc(lab)}">${inner}</button>`;
     });
     return `<div class="cal"><div class="cal-head">${heads}</div><div class="cal-grid">${cells}</div></div>
-    <div class="legend"><span><i class="n">N</i>notte</span><span><i class="r">R</i>riposo non goduto</span><span><i class="p">P</i>permesso lavorato</span><span><i class="s">S</i>supervisore</span><span style="color:var(--ot)">+1:45 straordinario</span><span style="color:var(--fest)">sfondo rosso: festivo</span><span>Tocca un giorno per modificarlo</span></div>
+    <div class="legend"><span><i class="n">N</i>notte</span><span><i class="r">R</i>riposo non goduto</span><span><i class="p">P</i>permesso lavorato</span><span><i class="s">S</i>supervisore</span><span><i class="t">TL</i>team leader</span><span style="color:var(--ot)">+1:45 straordinario</span><span style="color:var(--fest)">sfondo rosso: festivo</span><span>Tocca un giorno per modificarlo</span></div>
     ${statsHTML(c)}
     <details class="panel" id="imp"${S.imp.files.length || S.imp.rows || S.imp.msg || S.imp.err ? ' open' : ''}><summary>Importa i turni da PDF</summary><div class="body" id="imp-body">${impHTML()}</div></details>
     <button class="btn reset" type="button" data-reset="1">Reset turni</button>`;
@@ -1855,7 +1866,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       <div class="grid2"><label class="f wide"><span>Tipo di giorno</span><select data-md="t">${opts(TIPI, r.t)}</select></label>
       ${L ? sgHTML(r) : ''}
       ${L ? `<label class="f"><span>Ore ordinarie</span><input type="text" class="hm" data-md="o" value="${fmtHM(r.o)}" placeholder="7:15"></label><label class="f"><span>Straordinario</span><input type="text" class="hm" data-md="s" value="${fmtHM(r.s)}" placeholder="1:45"></label>` : ''}</div>
-      ${L ? `<div class="wd">${chk('f', r.festivo, 'Festivo')}${chk('n', r.nt, 'Turno notturno')}${chk('r', r.r, 'Riposo non goduto')}${chk('p', r.p, 'Permesso lavorato')}${chk('sv', r.sv, 'Supervisore')}</div><p class="hint" id="md-tot">Ore totali del giorno: <b class="mono">${fmtHM(r.o + r.s) || '0:00'}</b></p>` : '<p class="hint">Scegli «Lavoro» per inserire gli orari.</p>'}
+      ${L ? `<div class="wd">${chk('f', r.festivo, 'Festivo')}${chk('n', r.nt, 'Turno notturno')}${chk('r', r.r, 'Riposo non goduto')}${chk('p', r.p, 'Permesso lavorato')}${chk('sv', r.sv, 'Supervisore')}${chk('tl', r.tl, 'Team Leader')}</div><p class="hint" id="md-tot">Ore totali del giorno: <b class="mono">${fmtHM(r.o + r.s) || '0:00'}</b></p>` : '<p class="hint">Scegli «Lavoro» per inserire gli orari.</p>'}
       ${pzList()}
       <button class="btn save" type="button" id="md-save">${CHECK}<span>Salva</span></button>
       <div class="row-actions"><button class="btn small" type="button" id="md-prev">‹ Giorno prima</button><button class="btn small" type="button" id="md-next">Giorno dopo ›</button><button class="btn small danger" type="button" id="md-clear">Svuota giorno</button></div>`;
@@ -1875,7 +1886,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   }
   function onModalInput(el) {
     const f = el.dataset.md; if (f !== 'o' && f !== 's' && f !== 'pz') return;
-    mutateDay(S.dayG, f, el); if (f !== 'pz') updModalTot(); else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; } refreshStatsSoft();
+    mutateDay(S.dayG, f, el); if (f !== 'pz') updModalTot(); else { const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; const c2 = document.querySelector('#modalbox [data-md="tl"]'); if (c2 && d1) c2.checked = !!d1.tl; } refreshStatsSoft();
   }
   function stepDay(d) { const n = E.giorniNelMese(...Object.values(E.parseYM(S.ym)).slice(0, 2)); S.dayG = Math.min(n, Math.max(1, S.dayG + d)); renderDayModal(); const bx = $('#modalbox'); bx.classList.remove('sr', 'sl'); void bx.offsetWidth; bx.classList.add(d > 0 ? 'sr' : 'sl'); }
   function clearDay() { const m = editM(); delete m.giorni[String(S.dayG)]; saveM(); renderDayModal(); }
@@ -2040,7 +2051,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     const I = S.imp; if (!I.rows) return; const m = editM(); let k = 0;
     I.rows.forEach((r) => {
       if (!r.sel) return;
-            m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.sg && r.sg.length > 1 ? { sg: r.sg.map((x) => ({ pz: x.pz, or: x.or })) } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}) : { t: r.t };
+            m.giorni[r.g] = r.t === 'L' ? Object.assign({ t: 'L', o: parseHM(r.o), s: parseHM(r.s) }, r.n ? { n: true } : {}, r.pz ? { pz: cleanPz(r.pz) } : {}, r.or ? { or: r.or } : {}, r.sg && r.sg.length > 1 ? { sg: r.sg.map((x) => ({ pz: x.pz, or: x.or })) } : {}, r.pz && svFromPz(r.pz) ? { sv: true } : {}, r.pz && tlFromPz(r.pz) ? { tl: true } : {}) : { t: r.t };
       k++;
     });
     if (!k) { I.msg = ''; I.err = 'Nessun giorno selezionato.'; refreshImp(); return; }
@@ -2597,7 +2608,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       if (e.target.type === 'checkbox') { const l = e.target.closest('.chip'); if (l) { l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); } }
       onModalDay(e.target);
     });
-    $('#modal').addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.md) onModalInput(e.target); else if (e.target.dataset && e.target.dataset.sg === 'pz') { sgEdit(+e.target.dataset.i, 'pz', e.target.value); const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; } });
+    $('#modal').addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.md) onModalInput(e.target); else if (e.target.dataset && e.target.dataset.sg === 'pz') { sgEdit(+e.target.dataset.i, 'pz', e.target.value); const d1 = curM().giorni[String(S.dayG)]; const c1 = document.querySelector('#modalbox [data-md="sv"]'); if (c1 && d1) c1.checked = !!d1.sv; const c2 = document.querySelector('#modalbox [data-md="tl"]'); if (c2 && d1) c2.checked = !!d1.tl; } });
     v.addEventListener('input', (e) => {
       const el = e.target; if (el.tagName !== 'INPUT' || el.type === 'checkbox' || el.type === 'file') return;
       if (el.dataset.pay || el.dataset.pa || el.dataset.ir != null || el.id === 'imp-over') return;
@@ -2903,7 +2914,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
 
   // ---------- PDF riepilogativo ----------
   S.pdf = { cal: true, list: true, par: true };
-  const FLAGS = (r) => [r.nt ? 'Notte' : '', r.r ? 'Riposo non goduto' : '', r.p ? 'Permesso lavorato' : '', r.sv ? 'Supervisore' : '', r.t === 'L' && r.festivo ? 'Festivo' : ''].filter(Boolean).join(', ');
+  const FLAGS = (r) => [r.nt ? 'Notte' : '', r.r ? 'Riposo non goduto' : '', r.p ? 'Permesso lavorato' : '', r.sv ? 'Supervisore' : '', r.tl ? 'Team Leader' : '', r.t === 'L' && r.festivo ? 'Festivo' : ''].filter(Boolean).join(', ');
   const TLONG = { L: 'Lavoro', FE: 'Ferie', PE: 'Permesso retribuito', MA: 'Malattia', AN: 'Assenza non retr.', R: 'Riposo' };
   function buildPdf(o) {
     const w = curW(); const c = calcola(w, curM()); const a = c.agg; const T = window.TurniPDF; const d = new T.Doc();
@@ -2933,17 +2944,17 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
         if (r.t === 'L') {
           d.text(x + cw / 2, yy + 28, hm(r.o), { size: 12, bold: true, color: INK, align: 'center' });
           if (r.s) d.text(x + cw / 2, yy + 38, '+' + hm(r.s), { size: 8, bold: true, color: OTC, align: 'center' });
-          const fl = (r.nt ? 'N ' : '') + (r.r ? 'R ' : '') + (r.p ? 'P ' : '') + (r.sv ? 'S' : '');
+          const fl = (r.nt ? 'N ' : '') + (r.r ? 'R ' : '') + (r.p ? 'P ' : '') + (r.sv ? 'S ' : '') + (r.tl ? 'TL' : '');
           if (fl) d.text(x + cw - 4, yy + 11, fl.trim(), { size: 7, bold: true, color: ACC, align: 'right' });
           if (r.pz) d.text(x + cw / 2, yy + 50, T.fit(r.pz, 6.5, false, cw - 6), { size: 6.5, color: MUT, align: 'center' });
         } else if (r.t) d.text(x + cw / 2, yy + 32, TSHORT[r.t], { size: 8, bold: true, color: MUT, align: 'center' });
       }
       y += rows * ch + 8;
-      d.text(M, y + 6, 'N = turno notturno   R = riposo non goduto   P = permesso lavorato   S = supervisore   +h:mm = straordinario   sfondo rosa = festivo', { size: 7, color: MUT });
+      d.text(M, y + 6, 'N = turno notturno   R = riposo non goduto   P = permesso lavorato   S = supervisore   TL = team leader   +h:mm = straordinario   sfondo rosa = festivo', { size: 7, color: MUT });
       y += 20;
       heading('Riepilogo del mese');
       const st = a.stFerMin + a.stFestMin;
-      const items = [['Giorni lavorati', a.lav], ['Ore totali', hm(a.ordMin + st)], ['Ore ordinarie', hm(a.ordMin)], ['Straordinari totali', hm(st)], ['Straord. feriale', hm(a.stFerMin)], ['Straord. festivo', hm(a.stFestMin)], ['Turni notturni', a.notte], ['Lavoro nei festivi', a.festLav], ['Riposi non goduti', a.riposoNG], ['Permessi lavorati', a.permL], ['Supervisore', a.sup], ['Malattia / permessi', a.MA + a.PE]];
+      const items = [['Giorni lavorati', a.lav], ['Ore totali', hm(a.ordMin + st)], ['Ore ordinarie', hm(a.ordMin)], ['Straordinari totali', hm(st)], ['Straord. feriale', hm(a.stFerMin)], ['Straord. festivo', hm(a.stFestMin)], ['Turni notturni', a.notte], ['Lavoro nei festivi', a.festLav], ['Riposi non goduti', a.riposoNG], ['Permessi lavorati', a.permL], ['Malattia / permessi', a.MA + a.PE], ['Ferie', a.FE], ['Supervisore', a.sup], ['Team Leader', a.tl]];
       const bw = (CW - 18) / 4;
       items.forEach((it, i) => {
         const x = M + (i % 4) * (bw + 6); const yy = y + Math.floor(i / 4) * 40;
@@ -2951,7 +2962,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
         d.text(x + 6, yy + 12, it[0], { size: 7.5, color: MUT });
         d.text(x + 6, yy + 27, String(it[1]), { size: 13, bold: true, color: i === 3 || i === 4 || i === 5 ? OTC : INK });
       });
-      y += 3 * 40 + 8;
+      y += Math.ceil(items.length / 4) * 40 + 8;
     }
     if (o.list) {
       if (o.cal) { d.addPage(); y = M; }
@@ -3112,6 +3123,27 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       if (yms.length) S.ym = yms[yms.length - 1];
     }
     Object.keys(S.workers).forEach((id) => { const w0 = S.workers[id]; if (w0 && w0.turno && !w0.turno.v2) { w0.turno.ord = '7:15'; w0.turno.str = ''; w0.turno.v2 = 1; P.save('workers', id); } });
+    try {
+      if (!localStorage.getItem('turnario:pzclean2')) {
+        Object.keys(S.months).forEach((k) => {
+          let ch = false; const gs = (S.months[k] && S.months[k].giorni) || {};
+          Object.keys(gs).forEach((g) => { const d = gs[g]; if (!d) return;
+            if (d.pz) { const n = cleanPz(d.pz); if (n !== d.pz) { if (n) d.pz = n; else delete d.pz; ch = true; } }
+            if (Array.isArray(d.sg)) d.sg.forEach((x) => { const n = cleanPz(x.pz); if (n !== x.pz) { x.pz = n; ch = true; } });
+          });
+          if (ch) P.save('months', k);
+        });
+        localStorage.setItem('turnario:pzclean2', '1');
+      }
+      if (!localStorage.getItem('turnario:tlflag1')) {
+        Object.keys(S.months).forEach((k) => {
+          let ch = false; const gs = (S.months[k] && S.months[k].giorni) || {};
+          Object.keys(gs).forEach((g) => { const d = gs[g]; if (d && d.t === 'L' && !d.tl && tlFromPz(d.pz)) { d.tl = true; ch = true; } });
+          if (ch) P.save('months', k);
+        });
+        localStorage.setItem('turnario:tlflag1', '1');
+      }
+    } catch (e) { /* ok */ }
     S.ready = true; setStatus(); P.refreshStatus(); renderView('enter');
     initBack(); initFullscreen(); pushWidget();
     setTimeout(bkAuto, REDUCE() ? 2500 : 6600);
