@@ -45,5 +45,22 @@ assert '</activity>' in s and '</application>' in s
 if 'SummaryWidget' not in s:
     s = s.replace('</activity>', flt + '        </activity>', 1)
     s = s.replace('</application>', rec + '    </application>', 1)
+if 'ReminderReceiver' not in s:
+    perms = '''
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+'''
+    rr = '''
+        <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+'''
+    s = s.replace('<application', perms + '    <application', 1)
+    s = s.replace('</application>', rr + '    </application>', 1)
 open(p, 'w', encoding='utf-8').write(s)
 print('manifest aggiornato')

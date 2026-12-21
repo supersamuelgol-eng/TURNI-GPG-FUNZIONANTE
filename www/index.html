@@ -599,9 +599,63 @@ button, .cell, .chip, summary { touch-action: manipulation; }
   .modal .box { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 }
 
+
+/* ---- Scadenziario ---- */
+#scad { position: fixed; inset: 0; z-index: 45; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
+#scad[hidden] { display: none; }
+#scad .sc-top { display: flex; align-items: center; gap: 12px; padding: 10px max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
+#scad .sc-top h1 { margin: 0; font-size: 18px; }
+#scad .sc-back { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: var(--accent); }
+#scad .sc-back:hover { background: var(--surface2); }
+#scad .sc-body { flex: 1; overflow-y: auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#scad .sc-wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+#scad section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#scad h2 { margin: 0; font-size: 16px; color: var(--accent); }
+#scad .sc-lede, #scad .sc-nota { color: var(--muted); font-size: 13px; margin: 0; }
+#scad .sc-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+#scad .sc-col { display: flex; flex-direction: column; gap: 12px; }
+#scad .sc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 520px) { #scad .sc-grid { grid-template-columns: 1fr 1fr; } }
+#scad .sc-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#scad [hidden] { display: none !important; }
+#scad label { font-weight: 600; font-size: 14px; }
+#scad input[type=date], #scad input[type=number], #scad input[type=time] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; min-height: 44px; width: 100%; min-width: 0; }
+#scad input[aria-invalid="true"] { border-color: var(--fest); }
+#scad .sc-err { color: var(--fest); font-size: 13px; } #scad .sc-err:empty { display: none; }
+#scad .sc-chk { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+#scad input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
+#scad .sc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#scad .sc-mini { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; min-height: 34px; cursor: pointer; }
+#scad .sc-mini.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#scad .sc-banner { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+#scad .sc-av { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; } #scad .sc-av li { background: var(--warn-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+#scad .sc-det { border-top: 1px solid var(--line); padding-top: 8px; } #scad .sc-det > summary { cursor: pointer; font-weight: 600; min-height: 30px; display: flex; align-items: center; gap: 6px; }
+#scad .sc-chip { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+#scad .sc-chip.c-scaduto { background: var(--fest-soft); color: var(--fest); } #scad .sc-chip.c-urgente { background: var(--warn-soft); color: var(--warn); } #scad .sc-chip.c-vicino { background: var(--accent-soft); color: var(--accent); } #scad .sc-chip.c-fatto { background: var(--ok-soft); color: var(--ok); }
+#scad .sc-pro { display: flex; flex-direction: column; gap: 8px; } #scad .sc-pro.s-scaduto { background: var(--fest-soft); } #scad .sc-pro.s-urgente { background: var(--warn-soft); }
+#scad .sc-big { margin: 0; font-size: 18px; font-weight: 700; } #scad .sc-quando { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#scad .sc-ol { list-style: none; margin: 0; padding: 0; } #scad .sc-mese { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 16px 0 6px; border-bottom: 1px solid var(--line); }
+#scad .sc-riga { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+#scad .sc-riga.prom { padding: 7px 0; } #scad .sc-riga.prom .sc-tit { font-weight: 400; color: var(--muted); font-size: 14px; }
+#scad .sc-data { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; line-height: 1.1; } #scad .sc-data .gg { font-size: 24px; font-weight: 700; } #scad .sc-data .mm, #scad .sc-data .wd { font-size: 12px; text-transform: uppercase; color: var(--muted); }
+#scad .s-scaduto .gg { color: var(--fest); } #scad .s-passato, #scad .s-fatto { opacity: .62; } #scad .sc-riga.s-fatto .sc-tit { text-decoration: line-through; }
+#scad .sc-corpo { display: flex; flex-direction: column; gap: 6px; min-width: 0; } #scad .sc-tit { font-weight: 600; overflow-wrap: anywhere; }
+#scad .sc-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; } #scad .rel { font-size: 13px; color: var(--muted); }
+#scad .sc-fb { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } #scad .sc-fb .sc-chk { min-height: 34px; }
+#scad .sc-doc { list-style: none; margin: 0; padding: 0; } #scad .sc-doc li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); } #scad .sc-doc li:first-child { border-top: 0; }
+#scad .sc-doc li.fatto label { text-decoration: line-through; color: var(--muted); } #scad .sc-doc .sc-nota { display: block; margin-top: 2px; } #scad .sc-prog { margin-left: auto; font-size: 13px; color: var(--muted); }
+#scad .sc-pagr { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } #scad .sc-imp { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; }
+#scad .sc-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+#scad .sc-dl { margin: 0; display: grid; gap: 10px; } #scad .sc-dl dt { font-size: 13px; color: var(--muted); } #scad .sc-dl dd { margin: 0; } #scad a { color: var(--accent); }
+#scad .sc-piano { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+#scad .sc-stato { margin: 0; font-weight: 600; font-size: 14px; } #scad .sc-ora { max-width: 180px; }
+#scad .btn.primary { align-self: flex-start; }
+html.sc-open, html.sc-open body { overflow: hidden; }
+
 /* ---- aspetto Liquid Glass ---- */
 .lk-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html[data-look="glass"] body { background: var(--gbg), var(--bg); background-attachment: scroll; min-height: 100vh; }
+html[data-look="glass"] { background: var(--gbg), var(--bg); min-height: 100%; }
+html[data-look="glass"] body { background: transparent; min-height: 100vh; }
 html[data-look="glass"] .card, html[data-look="glass"] .stat, html[data-look="glass"] details.panel, html[data-look="glass"] .days, html[data-look="glass"] .cal, html[data-look="glass"] .dropz,
 html[data-look="glass"] .modal .box, html[data-look="glass"] .menu, html[data-look="glass"] .pzpop, html[data-look="glass"] .lk-theme, html[data-look="glass"] .seg button, html[data-look="glass"] .bar,
 html[data-look="glass"] input[type=text], html[data-look="glass"] select, html[data-look="glass"] textarea, html[data-look="glass"] .tabs button:not([aria-selected="true"]), html[data-look="glass"] button.btn:not(.primary):not(.ghost) {
@@ -621,8 +675,10 @@ html[data-look="glass"] .modal .box, html[data-look="glass"] .menu { border-radi
 html[data-look="glass"] .card, html[data-look="glass"] details.panel, html[data-look="glass"] .stat { border-radius: 18px; }
 html[data-look="glass"] .cal, html[data-look="glass"] .days { border-radius: 20px; }
 html[data-look="glass"] button.btn { border-radius: 999px; }
+html[data-look="glass"] button.btn.primary { background-color: var(--accent); background-image: none; color: var(--on-accent); font-weight: 700; }
+html[data-look="glass"] .btn.save { background-color: var(--save); background-image: none; color: var(--on-save); font-weight: 700; text-shadow: none; }
+html[data-look="glass"] .btn.save svg, html[data-look="glass"] .btn.save span { color: var(--on-save); }
 html[data-look="glass"] button.btn.primary, html[data-look="glass"] .btn.save {
-  background-image: linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,0) 55%);
   border: 1px solid rgba(255,255,255,.55);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.14), 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
@@ -682,7 +738,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       <div class="status" id="status" role="status">Carico i dati…</div>
       <div class="menuwrap">
         <button class="dots" id="menu-btn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
-        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button><button role="menuitem" id="menu-stats" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Statistiche</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button></div>
+        <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="menu-scad" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><span>Scadenziario titoli GpG</span></button><button role="menuitem" id="menu-stats" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Statistiche</span></button><button role="menuitem" id="menu-pdf" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span>Crea PDF riepilogativo</span></button><button role="menuitem" id="menu-key" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Lettura da foto e PDF</span></button><button role="menuitem" id="menu-look" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.1-9-8.1z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Aspetto</span></button></div>
       </div>
     </div>
   </header>
@@ -711,6 +767,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   <div class="sp-by">Realizzato da Spadavecchia F.</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="scad" hidden></div>
 <div class="modal" id="modal" hidden><div class="box" id="modalbox"></div></div>
 
 <script>
@@ -2631,7 +2688,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const C = window.Capacitor; if (!C) return null;
     try { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? (plugC[n] = plugC[n] || C.registerPlugin(n)) : null); } catch (e) { return null; }
   }
-  const CAP = () => { const C = window.Capacitor; if (!C || (C.isNativePlatform && !C.isNativePlatform())) return null; return { App: plug('App'), StatusBar: plug('StatusBar'), WidgetBridge: plug('WidgetBridge') }; };
+  const CAP = () => { const C = window.Capacitor; if (!C || (C.isNativePlatform && !C.isNativePlatform())) return null; return { App: plug('App'), StatusBar: plug('StatusBar'), WidgetBridge: plug('WidgetBridge'), ReminderBridge: plug('ReminderBridge') }; };
   // ---------- dati per i widget Android (solo APK) ----------
   const DS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
   const MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -2661,11 +2718,11 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     return { bg: hex('surface', '#152038'), tile: hex('surface2', '#1b2846'), line: hex('accent', '#45c4a8'), accent: hex('accent', '#45c4a8'), ink: hex('ink', '#e7edf8'), muted: hex('muted', '#9aa8c2'), ot: hex('ot', '#f0a35f'), soft: hex('accent-soft', '#14352f'), edge: hex('line', '#2a3857'), par: hex('tc-par', '#7c3aed'), tl: '#3b82f6' };
   }
   let wgT = null;
-  function pushWidget() {
+  function pushWidget(now) {
     clearTimeout(wgT);
     wgT = setTimeout(() => {
       try { const c = CAP(); if (!c || !c.WidgetBridge) return; const dt = widgetData(); if (dt) c.WidgetBridge.update({ data: JSON.stringify(dt) }); } catch (e) { /* ok */ }
-    }, 700);
+    }, now ? 0 : 700);
   }
   function showExit() {
     S.dayG = null; S.exitOpen = true;
@@ -2679,6 +2736,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     setTimeout(() => { try { window.close(); } catch (e) { /* ok */ } S.exiting = false; }, 400);
   }
   function handleBack() {
+    try { if (window.Scad && window.Scad.isOpen()) { window.Scad.close(); return; } } catch (e) { /* ok */ }
     if (S.exitOpen) { S.exitOpen = false; closeModal(); return; }
     if (!$('#menu').hidden) { closeMenu(); return; }
     if (!$('#modal').hidden) { closeModal(); return; }
@@ -2752,16 +2810,13 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     arancioturchese: { n: 'Arancio + Turchese', dark: true, base: ['#04262b', '#3a1a08'], b: ['#ff8a1f', '#19e0d0', '#ff8a1f'], acc: '#ff9b3d', sf: '#0e3f45', sf2: '#4a2a12', tc: ['#ff9b3d', '#2fe8d8', '#ffd25a', '#ff7de0'] },
     violagiallo: { n: 'Viola + Giallo', dark: true, base: ['#150a2e', '#3a2c06'], b: ['#9b5cff', '#ffd400', '#9b5cff'], acc: '#c2a1ff', sf: '#2a1b55', sf2: '#4a3a10', tc: ['#c2a1ff', '#ffd400', '#7ff0d6', '#ff7de0'] },
     rosamenta: { n: 'Rosa + Menta', dark: false, base: ['#fff0f7', '#dff7ec'], b: ['#ff8cc6', '#7fe8b8', '#ffb5d6'], acc: '#c2185b', sf: '#ffffff', sf2: '#f8eef3', tc: ['#c2185b', '#0b8f5e', '#b45309', '#7c3aed'] },
-    arancioacqua: { n: 'Arancio + Acqua', dark: false, base: ['#fff3e6', '#dcf6f4'], b: ['#ffb066', '#6fe0d6', '#ffd0a0'], acc: '#c2410c', sf: '#ffffff', sf2: '#fdf0e4', tc: ['#c2410c', '#0e8f86', '#a8480a', '#7c3aed'] },
     giallosabbia: { n: 'Giallo + Grigio chiaro', dark: false, base: ['#fcf9e4', '#e6e8ec'], b: ['#ffe14d', '#b8bec8', '#fff0a0'], acc: '#8f6a00', sf: '#ffffff', sf2: '#f3f1e2', tc: ['#8f6a00', '#4a5568', '#a8480a', '#6b46c1'] },
-    rossoargento: { n: 'Rosso + Argento', dark: false, base: ['#fbeeee', '#e4e7ec'], b: ['#ff6b7a', '#c3c8cf', '#ffa0aa'], acc: '#c8102e', sf: '#ffffff', sf2: '#f3eef0', tc: ['#c8102e', '#4a5568', '#b45309', '#7c3aed'] },
     perla: { n: 'Perla', dark: false, base: ['#f6f1fb', '#dde8f3'], b: ['#c3a6ff', '#ffb5d6', '#8fe3d6'], acc: '#6a46f0', sf: '#ffffff', sf2: '#f1ecfa', tc: ['#5b3bd8', '#0e8f86', '#c4630b', '#c2307f'] },
     ghiaccio: { n: 'Ghiaccio', dark: false, base: ['#eef6fc', '#d3e5f6'], b: ['#6cc0ff', '#b3a4ff', '#7eecd2'], acc: '#0a74c9', sf: '#ffffff', sf2: '#eaf3fb', tc: ['#0a74c9', '#0e8f86', '#b45309', '#7c3aed'] },
-    pesca: { n: 'Pesca', dark: false, base: ['#fff6e8', '#ffe3e1'], b: ['#ffcf5c', '#ff9eb0', '#ffd9a0'], acc: '#d9620a', sf: '#ffffff', sf2: '#fff1e4', tc: ['#d9620a', '#0e8f86', '#a8480a', '#c2307f'] },
-    corallo: { n: 'Corallo', dark: false, base: ['#fff1f1', '#ffdde5'], b: ['#ff8a8a', '#ffc27a', '#ff9ad0'], acc: '#d6243f', sf: '#ffffff', sf2: '#ffecef', tc: ['#d6243f', '#0e8f86', '#b45309', '#7c3aed'] }
+    pesca: { n: 'Pesca', dark: false, base: ['#fff6e8', '#ffe3e1'], b: ['#ffcf5c', '#ff9eb0', '#ffd9a0'], acc: '#d9620a', sf: '#ffffff', sf2: '#fff1e4', tc: ['#d9620a', '#0e8f86', '#a8480a', '#c2307f'] }
   };
   const GL_DENS = ['Cristallo', 'Standard', 'Satinato'];
-  const LOOK_DEF = { theme: 'classic', mode: 'auto', neon: 'cyber', md: 'verde', gp: 'oceano', gd: 1, gs: 'dots', gi: 1 };
+  const LOOK_DEF = { theme: 'classic', mode: 'auto', neon: 'cyber', md: 'verde', gp: 'oceano', gd: 1, gs: 'mesh', gi: 0 };
   S.look = Object.assign({}, LOOK_DEF);
   const SEMI_L = { ot: '#a8480a', 'ot-soft': '#fbead9', fest: '#b4233a', 'fest-soft': '#fbe3e7', ok: '#15803d', 'ok-soft': '#dcf2e4', warn: '#a8480a', 'warn-soft': '#fbead9', save: '#15803d', 'on-save': '#ffffff', 'on-t': '#ffffff' };
   const SEMI_D = { ot: '#f0a35f', 'ot-soft': '#3b2614', fest: '#ff8a9c', 'fest-soft': '#3d1a22', ok: '#5fd08a', 'ok-soft': '#16362a', warn: '#f0a35f', 'warn-soft': '#3b2614', save: '#3ddc84', 'on-save': '#06210f', 'on-t': '#0b1220' };
@@ -2784,7 +2839,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const P = GLASS[L.gp] || GLASS.oceano; const dk = P.dark; const a = dk ? 0.5 : 0.7;
     const dots = [[8, 14, 0, 7], [18, 62, 1, 8], [30, 30, 2, 6], [44, 86, 0, 6], [57, 12, 2, 9], [68, 48, 1, 7], [80, 24, 0, 6], [90, 70, 2, 8], [94, 8, 1, 7], [74, 92, 0, 9]];
     let g = '';
-    if (L.gs === 'dots') dots.forEach((d, i) => { const c = P.b[d[2]]; const sz = d[3] * 4; g += (i % 3 === 1 ? 'linear-gradient(' + c + ',' + c + ') ' + d[0] + '% ' + d[1] + '% / ' + d[3] + 'px ' + d[3] + 'px no-repeat, ' : 'radial-gradient(circle at 50% 50%, ' + c + ' 0, ' + c + ' ' + (d[3] / 2) + 'px, ' + hexA(c, 0.35) + ' ' + (d[3] / 2 + 1) + 'px, transparent ' + (sz / 2 + 6) + 'px) ' + d[0] + '% ' + d[1] + '% / ' + (sz + 12) + 'px ' + (sz + 12) + 'px no-repeat, '); });
+    if (false) dots.forEach((d, i) => { const c = P.b[d[2]]; const sz = d[3] * 4; g += (i % 3 === 1 ? 'linear-gradient(' + c + ',' + c + ') ' + d[0] + '% ' + d[1] + '% / ' + d[3] + 'px ' + d[3] + 'px no-repeat, ' : 'radial-gradient(circle at 50% 50%, ' + c + ' 0, ' + c + ' ' + (d[3] / 2) + 'px, ' + hexA(c, 0.35) + ' ' + (d[3] / 2 + 1) + 'px, transparent ' + (sz / 2 + 6) + 'px) ' + d[0] + '% ' + d[1] + '% / ' + (sz + 12) + 'px ' + (sz + 12) + 'px no-repeat, '); });
     if (L.gs !== 'flat') g += 'radial-gradient(circle at 10% 6%, ' + hexA(P.b[0], a) + ' 0, transparent 46%), radial-gradient(circle at 94% 34%, ' + hexA(P.b[1], a * 0.9) + ' 0, transparent 42%), radial-gradient(circle at 28% 98%, ' + hexA(P.b[2], a * 0.9) + ' 0, transparent 48%), ';
     g += 'linear-gradient(160deg, ' + P.base[0] + ', ' + P.base[1] + ')';
     const sem = dk ? SEMI_D : SEMI_L;
@@ -2800,7 +2855,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   };
   let lookKeys = [];
   function applyLook() {
-    try { setTimeout(pushWidget, 50); } catch (e) { /* ok */ }
+    try { setTimeout(() => pushWidget(true), 120); } catch (e) { /* ok */ }
     const L = S.look; const root = document.documentElement;
     lookKeys.forEach((k) => root.style.removeProperty('--' + k)); lookKeys = [];
     root.style.removeProperty('color-scheme');
@@ -2820,7 +2875,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const L = Object.assign({}, LOOK_DEF);
     if (o && typeof o === 'object') {
       if (['classic', 'neon', 'md', 'glass'].includes(o.theme)) L.theme = o.theme;
-      if (GLASS[o.gp]) L.gp = o.gp; if ([0, 1, 2].includes(+o.gd)) L.gd = +o.gd; if (['dots', 'mesh', 'flat'].includes(o.gs)) L.gs = o.gs; if (o.gi === 0 || o.gi === 1) L.gi = o.gi;
+      if (GLASS[o.gp]) L.gp = o.gp; if ([0, 1, 2].includes(+o.gd)) L.gd = +o.gd; L.gs = o.gs === 'flat' ? 'flat' : 'mesh'; L.gi = 0; if (['rossoargento', 'arancioacqua', 'corallo'].includes(o.gp)) L.gp = 'oceano';
       if (['auto', 'light', 'dark', 'amoled'].includes(o.mode)) L.mode = o.mode;
       if (NEON[o.neon]) L.neon = o.neon; if (MDH[o.md]) L.md = o.md;
     }
@@ -2853,8 +2908,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (isGl) pal = Object.keys(GLASS).map((k) => `<button type="button" role="radio" class="sw" aria-checked="${L.gp === k}" data-lk="gp:${k}"><span class="dot" style="background:linear-gradient(135deg,${GLASS[k].b[0]} 0%,${GLASS[k].b[1]} 55%,${GLASS[k].base[1]} 100%)">${CHECK}</span>${GLASS[k].n}</button>`).join('');
     const sg = (key, cur, opts) => `<div class="seg${opts.length === 3 ? ' s3' : ''}" role="radiogroup">${opts.map((o) => `<button type="button" role="radio" aria-checked="${String(cur) === String(o[0])}" data-lk="${key}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
     const glassCfg = isGl ? `<div class="lk-sec"><div class="lk-t">Trasparenza del vetro</div>${sg('gd', L.gd, GL_DENS.map((n, i) => [i, n]))}</div>
-      <div class="lk-sec"><div class="lk-t">Sfondo</div>${sg('gs', L.gs, [['dots', 'Con bolle'], ['mesh', 'Sfumato'], ['flat', 'Liscio']])}</div>
-      <div class="lk-sec"><div class="lk-t">Bordo iridescente</div>${sg('gi', L.gi, [[1, 'Acceso'], [0, 'Spento']])}</div>` : '';
+      <div class="lk-sec"><div class="lk-t">Sfondo</div>${sg('gs', L.gs, [['mesh', 'Sfumato'], ['flat', 'Liscio']])}</div>` : '';
     return `<h3>Aspetto</h3>
       <div class="lk-sec"><div class="lk-t">Tema</div><div class="lk-themes" role="radiogroup" aria-label="Tema">
         ${th('classic', 'Classico', 'Sobrio, verde acqua', dots(['#0f766e', '#2563eb', '#b45309', '#7c3aed']))}
@@ -2882,6 +2936,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   function wireMenu() {
     $('#menu-btn').addEventListener('click', (e) => { e.stopPropagation(); if ($('#menu').hidden) openMenu(); else closeMenu(); });
     $('#menu-look').addEventListener('click', () => { closeMenu(); openLook(); });
+    $('#menu-scad').addEventListener('click', () => { closeMenu(); try { window.Scad.open(); } catch (e) { toast('Scadenziario non disponibile', true); } });
     $('#menu-pdf').addEventListener('click', () => { closeMenu(); openPdf(); });
     $('#menu-stats').addEventListener('click', () => { closeMenu(); openStats(); });
     const mk = $('#menu-key'); if (mk) { mk.hidden = true; mk.addEventListener('click', () => { closeMenu(); openKey(); }); }
@@ -2934,7 +2989,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     y += 34;
     if (o.cal) {
       heading('Calendario');
-      const cw = CW / 7; const ch = 56; const first = (a.giorni[0].dow + 6) % 7;
+      const cw = CW / 7; const ch = 60; const first = (a.giorni[0].dow + 6) % 7;
       ['LU', 'MA', 'ME', 'GI', 'VE', 'SA', 'DO'].forEach((h, i) => { d.rect(M + i * cw, y, cw, 14, { fill: [0.92, 0.94, 0.97], stroke: [0.8, 0.83, 0.88], lw: 0.4 }); d.text(M + i * cw + cw / 2, y + 10, h, { size: 8, bold: true, color: i >= 5 ? RED : MUT, align: 'center' }); });
       y += 14;
       const rows = Math.ceil((first + a.giorni.length) / 7);
@@ -2944,11 +2999,12 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
         if (!r) continue;
         d.text(x + 4, yy + 11, String(r.g), { size: 9, bold: true, color: r.domenica || r.festivo ? RED : INK });
         if (r.t === 'L') {
-          d.text(x + cw / 2, yy + 28, hm(r.o), { size: 12, bold: true, color: INK, align: 'center' });
-          if (r.s) d.text(x + cw / 2, yy + 38, '+' + hm(r.s), { size: 8, bold: true, color: OTC, align: 'center' });
+          d.text(x + cw / 2, yy + 25, hm(r.o), { size: 11, bold: true, color: INK, align: 'center' });
+          if (r.s) d.text(x + cw / 2, yy + 35, '+' + hm(r.s), { size: 8, bold: true, color: OTC, align: 'center' });
           const fl = (r.nt ? 'N ' : '') + (r.r ? 'R ' : '') + (r.p ? 'P ' : '') + (r.sv ? 'S ' : '') + (r.tl ? 'TL' : '');
           if (fl) d.text(x + cw - 4, yy + 11, fl.trim(), { size: 7, bold: true, color: ACC, align: 'right' });
-          if (r.pz) d.text(x + cw / 2, yy + 50, T.fit(r.pz, 6.5, false, cw - 6), { size: 6.5, color: MUT, align: 'center' });
+          const pzl = (r.sg && r.sg.length > 1 ? r.sg.map((q) => q.pz) : [r.pz]).filter(Boolean).slice(0, 2);
+          pzl.forEach((q, qi) => d.text(x + cw / 2, yy + (pzl.length > 1 ? 45 : 49) + qi * 9, T.fit(q, 7.5, true, cw - 4), { size: 7.5, bold: true, color: [0.05, 0.08, 0.14], align: 'center' }));
         } else if (r.t) d.text(x + cw / 2, yy + 32, TSHORT[r.t], { size: 8, bold: true, color: MUT, align: 'center' });
       }
       y += rows * ch + 8;
@@ -2969,26 +3025,37 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (o.list) {
       if (o.cal) { d.addPage(); y = M; }
       heading('Elenco dei turni · ' + ymLabel(S.ym));
-      const cols = [['Giorno', 52, 'l'], ['Tipo', 70, 'l'], ['Postazione', 118, 'l'], ['Orario', 60, 'l'], ['Ord.', 38, 'r'], ['Str.', 38, 'r'], ['Tot.', 40, 'r'], ['Note', 0, 'l']];
-      cols[6][1] = CW - cols.slice(0, 6).reduce((s, x) => s + x[1], 0);
-      const rh = 15;
-      const head = () => { d.rect(M, y, CW, rh, { fill: [0.92, 0.94, 0.97] }); let x = M; cols.forEach(([n, wd, al]) => { d.text(al === 'r' ? x + wd - 4 : x + 4, y + 10.5, n, { size: 8, bold: true, color: INK, align: al === 'r' ? 'right' : 'left' }); x += wd; }); y += rh; };
+      const cols = [['Giorno', 40, 'l'], ['Tipo', 56, 'l'], ['Postazione', 142, 'l'], ['Orario', 84, 'l'], ['Ord.', 34, 'r'], ['Str.', 34, 'r'], ['Tot.', 36, 'r'], ['Note', 0, 'l']];
+      cols[7][1] = CW - cols.slice(0, 7).reduce((s, x) => s + x[1], 0);
+      const BLK = [0, 0, 0]; const ORL = [0.98, 0.58, 0.12]; const RDB = [0.92, 0.04, 0.1];
+      const rh = 16; const FS = 8.5;
+      const head = () => { d.rect(M, y, CW, rh, { fill: [0.92, 0.94, 0.97] }); let x = M; cols.forEach(([n, wd, al]) => { d.text(al === 'r' ? x + wd - 3 : x + 3, y + 11, n, { size: 8, bold: true, color: INK, align: al === 'r' ? 'right' : 'left' }); x += wd; }); y += rh; };
       head();
       a.giorni.forEach((r, i) => {
-        if (y + rh > d.H - 46) { d.addPage(); y = M; head(); }
-        if (r.t === 'L' && r.festivo) d.rect(M, y, CW, rh, { fill: [0.99, 0.92, 0.93] }); else if (i % 2) d.rect(M, y, CW, rh, { fill: [0.975, 0.98, 0.99] });
         const L = r.t === 'L';
-        const cells = [r.sigla + ' ' + r.g, r.t ? TLONG[r.t] : '', L ? r.pz : '', L ? (r.or || '') : '', L ? hm(r.o) : '', L && r.s ? hm(r.s) : '', L ? hm(r.o + r.s) : '', L ? FLAGS(r) : (r.t ? '' : '')];
+        const sgs = L && r.sg && r.sg.length > 1 ? r.sg : null;
+        const h = sgs ? 4 + sgs.length * 11 : rh;
+        if (y + h > d.H - 46) { d.addPage(); y = M; head(); }
+        if (L && r.festivo) d.rect(M, y, CW, h, { fill: [0.99, 0.92, 0.93] }); else if (i % 2) d.rect(M, y, CW, h, { fill: [0.975, 0.98, 0.99] });
+        const cells = [r.sigla + ' ' + r.g, r.t ? TLONG[r.t] : '', L ? r.pz : '', L ? (r.or || '') : '', L ? hm(r.o) : '', L && r.s ? hm(r.s) : '', L ? hm(r.o + r.s) : '', L ? FLAGS(r) : ''];
         let x = M;
-        cols.forEach(([n, wd, al], k) => { const t = T.fit(cells[k], 8, k === 0, wd - 8); d.text(al === 'r' ? x + wd - 4 : x + 4, y + 10.5, t, { size: 8, bold: k === 0, color: k === 0 && (r.domenica || r.festivo) ? RED : k === 4 ? OTC : INK, align: al === 'r' ? 'right' : 'left' }); x += wd; });
-        d.line(M, y + rh, M + CW, y + rh, [0.88, 0.9, 0.93], 0.3); y += rh;
+        cols.forEach(([n, wd, al], k) => {
+          const col = k === 0 && (r.domenica || r.festivo) ? RED : k === 4 ? BLK : k === 5 ? ORL : k === 6 ? RDB : INK;
+          const bold = k === 0 || k >= 2;
+          const px = al === 'r' ? x + wd - 3 : x + 3;
+          if (sgs && (k === 2 || k === 3)) {
+            sgs.forEach((q, qi) => d.text(px, y + 10.5 + qi * 11, T.fit(k === 2 ? (q.pz || '') : (q.or || ''), FS, true, wd - 5), { size: FS, bold: true, color: INK }));
+          } else d.text(px, y + (h > rh ? 10.5 : 11), T.fit(cells[k], FS, bold, wd - 5), { size: FS, bold: bold, color: col, align: al === 'r' ? 'right' : 'left' });
+          x += wd;
+        });
+        d.line(M, y + h, M + CW, y + h, [0.88, 0.9, 0.93], 0.3); y += h;
       });
       ensure(rh + 4);
       const st = a.stFerMin + a.stFestMin;
       d.rect(M, y, CW, rh + 2, { fill: [0.86, 0.93, 0.9] });
       d.text(M + 4, y + 11.5, 'Totale del mese', { size: 8.5, bold: true, color: INK });
-      let x = M + 52 + 70 + 118 + 60;
-      [[a.ordMin, 38], [st, 38], [a.ordMin + st, 40]].forEach(([v, wd]) => { d.text(x + wd - 4, y + 11.5, hm(v), { size: 8.5, bold: true, color: INK, align: 'right' }); x += wd; });
+      let x = M + 40 + 56 + 142 + 84;
+      [[a.ordMin, 34, [0, 0, 0]], [st, 34, [0.98, 0.58, 0.12]], [a.ordMin + st, 36, [0.92, 0.04, 0.1]]].forEach(([v, wd, cc]) => { d.text(x + wd - 3, y + 11.5, hm(v), { size: 8.5, bold: true, color: cc, align: 'right' }); x += wd; });
       y += rh + 16;
     }
     if (o.par) {
@@ -3096,6 +3163,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const now = new Date();
     S.ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     initLook(); wire(); renderView();
+    try { window.Scad.init({ cap: CAP }); } catch (e) { /* ok */ }
     (function splash() {
       const sp = $('#splash'); if (!sp) return;
       const out = () => { if (sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => { sp.hidden = true; }, 600); };
