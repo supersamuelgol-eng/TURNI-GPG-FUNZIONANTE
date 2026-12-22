@@ -300,7 +300,11 @@ table.team tfoot td { font-weight: 600; border-bottom: 0; }
 
 
 /* schede principali */
-.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 400px) { .tabs { gap: 4px; } .tabs button { font-size: 11.5px; } }
+.cb { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; min-height: 32px; }
+.cb input { accent-color: var(--accent); margin: 0; width: 18px; height: 18px; flex: none; }
+label.f small { color: var(--muted); font-weight: 400; }
 .tabs button { --tc: var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 7px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; min-width: 0; transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s, transform .12s; }
 .tabs button .tl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs button svg { width: 24px; height: 24px; flex: none; color: var(--tc); transition: color .18s; }
@@ -755,6 +759,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   <nav class="tabs" role="tablist" id="tabs" aria-label="Sezioni">
     <button role="tab" data-tab="calendario" class="t-cal" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10.5h17"/><path class="a-rings" d="M8 3v4M16 3v4"/><circle class="a-dot" cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg><span class="tl">Calendario</span></button>
     <button role="tab" data-tab="turni" class="t-list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="a-l1" d="M9 6.5h11"/><path class="a-l2" d="M9 12h11"/><path class="a-l3" d="M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></svg><span class="tl">Elenco</span></button>
+    <button role="tab" data-tab="cedolino" class="t-slip" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="a-paper" d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6"/></svg><span class="tl">Busta paga</span></button>
     <button role="tab" data-tab="parametri" class="t-par" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle class="a-k1" cx="9" cy="7" r="2.4" fill="var(--surface)"/><circle class="a-k2" cx="15" cy="17" r="2.4" fill="var(--surface)"/></svg><span class="tl">Parametri</span></button>
   </nav>
   <main id="view"></main>
@@ -864,16 +869,81 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return { lav, con, ult };
   }
 
+  // ---------- CCNL Vigilanza privata e servizi fiduciari ----------
+  // Fonte: CCNL 30/05/2023 (accordo 16/02/2024, vigenza prorogata al 31/12/2026), tabelle dei minimi mensili delle guardie giurate.
+  // Riprova: il minimo del livello 4 da aprile 2026 (1.468,88) e lo scatto (21,13 × 6 = 126,78) coincidono con un cedolino reale di novembre 2026.
+  const CCNL = (function () {
+    const DEC = ['2024-06-01', '2025-06-01', '2025-12-01', '2026-04-01', '2026-12-01'];
+    const mk = (id, nome, scatto, v) => ({ id, nome, scatto, min: DEC.map((d, i) => [d, v[i]]) });
+    const livelli = [
+      mk('Q', 'Quadro', 31.30, [2097.24, 2164.74, 2222.60, 2319.03, 2434.74]),
+      mk('1', '1° livello', 26.12, [1811.89, 1866.89, 1914.03, 1992.60, 2086.89]),
+      mk('2', '2° livello', 23.83, [1696.09, 1746.09, 1788.95, 1860.38, 1946.09]),
+      mk('3', '3° livello', 22.46, [1513.31, 1555.31, 1591.31, 1651.31, 1723.31]),
+      mk('4', '4° livello', 21.13, [1353.88, 1388.88, 1418.88, 1468.88, 1528.88]),
+      mk('5', '5° livello', 20.52, [1285.44, 1318.44, 1346.73, 1393.87, 1450.44]),
+      mk('6', '6° livello', 19.66, [1185.44, 1218.44, 1246.73, 1293.87, 1350.44]),
+    ];
+    const livello = (id) => livelli.find((l) => l.id === String(id)) || null;
+    const okYM = (ym) => /^\d{4}-\d{2}$/.test(String(ym));
+    // minimo mensile del livello in vigore nel mese ym ("AAAA-MM"); null se la tabella non copre quel mese
+    function minimo(id, ym) {
+      const l = livello(id); if (!l || !okYM(ym)) return null;
+      const d = ym + '-01'; let v = null;
+      l.min.forEach(([da, imp]) => { if (da <= d) v = imp; });
+      return v;
+    }
+    function decorrenza(id, ym) {
+      const l = livello(id); if (!l || !okYM(ym)) return '';
+      const d = ym + '-01'; let r = '';
+      l.min.forEach(([da]) => { if (da <= d) r = da; });
+      return r;
+    }
+    // prossimo aumento dopo il mese ym: {da, importo} oppure null
+    function prossimo(id, ym) {
+      const l = livello(id); if (!l || !okYM(ym)) return null;
+      const d = ym + '-01'; const x = l.min.find(([da]) => da > d);
+      return x ? { da: x[0], importo: x[1] } : null;
+    }
+    return { nome: 'CCNL Vigilanza privata e servizi fiduciari', livelli, livello, minimo, decorrenza, prossimo, scattiMax: 6, divisoreGiorni: 26, divisoreOre: 173 };
+  })();
+
+  const scattiNum = (v) => Math.min(20, Math.max(0, Math.floor(num(v) + 1e-9)));
+
+  // Retribuzione mensile valida per il mese ym: dalla tabella CCNL (modo "ccnl") oppure inserita a mano ("manuale").
+  function retribuzione(w, ym, avvisi) {
+    const r = (w && w.retr) || {};
+    const altri = Array.isArray(r.altri) ? r.altri : [];
+    const out = { modo: 'manuale', liv: '', livNome: '', pagaBase: num(r.pagaBase), scatti: num(r.scatti), adPersonam: num(r.adPersonam), altri, scattiN: 0, scattoImp: 0, decorrenza: '', prossimo: null };
+    if (r.modo !== 'ccnl') return out;
+    out.modo = 'ccnl';
+    const L = CCNL.livello(r.liv);
+    if (!L) { if (avvisi) avvisi.push('Scegli il livello di inquadramento nei Parametri. Finché manca uso la paga base e gli scatti inseriti a mano.'); return out; }
+    out.liv = L.id; out.livNome = L.nome;
+    const min = CCNL.minimo(L.id, ym);
+    if (min == null) { if (avvisi) avvisi.push('Per questo mese non ho la tabella CCNL del ' + L.nome + ': uso la paga base inserita a mano. Puoi passare a «Manuale» nei Parametri.'); }
+    else { out.pagaBase = min; out.decorrenza = CCNL.decorrenza(L.id, ym); out.prossimo = CCNL.prossimo(L.id, ym); }
+    const n = scattiNum(r.scattiN);
+    const imp = r.scattoImp != null && String(r.scattoImp).trim() !== '' ? num(r.scattoImp) : L.scatto;
+    out.scattiN = n; out.scattoImp = imp; out.scatti = r2(n * imp);
+    if (num(r.scattiN) > CCNL.scattiMax && avvisi) avvisi.push('Hai indicato ' + n + ' scatti: il CCNL ne prevede al massimo ' + CCNL.scattiMax + '. Controlla il cedolino.');
+    return out;
+  }
+
   // ---------- calcolo ----------
   const BASI_IND = {
     lavorati: { nome: 'Giorni lavorati', unit: 'GG' },
     retribuiti: { nome: 'Giorni retribuiti', unit: 'GG' },
     notte: { nome: 'Giorni con turno notturno', unit: 'GG' },
+    sup: { nome: 'Turni da supervisore', unit: 'GG' },
+    tl: { nome: 'Turni da team leader', unit: 'GG' },
     oreLav: { nome: 'Ore lavorate (ord. + straord.)', unit: 'ORE' },
     oreDom: { nome: 'Ore lavorate di domenica', unit: 'ORE' },
     oreFest: { nome: 'Ore ordinarie in giorni festivi', unit: 'ORE' },
     mese: { nome: 'Quantità fissa mensile', unit: 'MESE' },
   };
+  const SUP_DEFAULT = 3; // indennità lorda per ogni turno da supervisore
+  const GIORNI_DETRAZIONE = 30; // le detrazioni del mese sono 30/365 di quelle annue (come sul cedolino: 1.000 × 30/365 = 82,19)
 
   function aggrega(w, mese) {
     const { y, m } = parseYM(mese.ym);
@@ -906,33 +976,57 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   function calcola(w, mese) {
     const a = aggrega(w, mese);
     const righe = [];
-    const baseMensile = num(w.retr.pagaBase) + num(w.retr.scatti) + num(w.retr.adPersonam) +
-      (w.retr.altri || []).reduce((s, x) => s + num(x.importo), 0);
-    const tGiorno = r5(baseMensile / (num(w.div.giorni) || 26));
-    const tOra = r5(baseMensile / (num(w.div.ore) || 173));
-    const gConv = mese.giorniConv != null && mese.giorniConv !== '' ? num(mese.giorniConv) : (num(w.div.giorni) || 26);
+    const avvisi = [];
+    const mg = w.magg || {};
+    const dv = w.div || {};
+    const R = retribuzione(w, mese.ym, avvisi);
+    const baseMensile = R.pagaBase + R.scatti + R.adPersonam + R.altri.reduce((s, x) => s + num(x.importo), 0);
+    const tGiorno = r5(baseMensile / (num(dv.giorni) || 26));
+    const tOra = r5(baseMensile / (num(dv.ore) || 173));
+    const gConv = mese.giorniConv != null && mese.giorniConv !== '' ? num(mese.giorniConv) : (num(dv.giorni) || 26);
     const gRetr = Math.max(0, gConv - a.FE - a.PE - a.MA - a.AN);
     const gPagati = gRetr + a.FE + a.PE;
 
-    const add = (sez, nome, base, qta, unit, importo, extra) => righe.push({ sez, nome, base, qta, unit, importo: r2(importo), ...extra });
-    const voce = (nome, rate, qta, unit, extra) => { if (qta) add('comp', nome, rate, qta, unit, rate * qta, extra); };
+    // quantità inserita a mano per il mese (campo vuoto = calcolo automatico dai turni)
+    const man = mese.qtaMan && typeof mese.qtaMan === 'object' ? mese.qtaMan : {};
+    const qMan = (id, auto) => (id != null && Object.prototype.hasOwnProperty.call(man, id) && man[id] !== '' && man[id] != null ? Math.max(0, num(man[id])) : auto);
+    const qta = {}; // tutte le indennità con quantità automatica e quantità usata, anche se a zero
+
+    const add = (sez, nome, base, q, unit, importo, extra) => righe.push({ sez, nome, base, qta: q, unit, importo: r2(importo), ...extra });
+    const voce = (nome, rate, q, unit, extra) => { if (q) add('comp', nome, rate, q, unit, rate * q, extra); };
 
     voce('Retribuzione', tGiorno, gRetr, 'GG');
     voce('Ferie godute', tGiorno, a.FE, 'GG');
     voce('Permessi retribuiti', tGiorno, a.PE, 'GG');
-    voce('Malattia', r5(tGiorno * num(w.magg.malattia) / 100), a.MA, 'GG');
-    voce('Straordinario ' + num(w.magg.stFeriale) + '%', r5(tOra * (1 + num(w.magg.stFeriale) / 100)), r5(a.stFerMin / 60), 'ORE');
-    voce('Straordinario festivo ' + num(w.magg.stFestivo) + '%', r5(tOra * (1 + num(w.magg.stFestivo) / 100)), r5(a.stFestMin / 60), 'ORE');
-    voce('Festività non godute', r5(tGiorno * num(w.magg.festivitaNG) / 100), a.festLav, 'GG');
-    voce('Magg. lavoro festivo ' + num(w.magg.lavFestivo) + '%', r5(tOra * num(w.magg.lavFestivo) / 100), r5(a.ordFestMin / 60), 'ORE');
-    voce('Permessi lavorati', r5(tGiorno * num(w.magg.permessoLav) / 100), a.permL, 'GG');
-    voce('Riposi non goduti ' + num(w.magg.riposoNG) + '%', r5(tGiorno * (1 + num(w.magg.riposoNG) / 100)), a.riposoNG, 'GG');
+    voce('Malattia', r5(tGiorno * num(mg.malattia) / 100), a.MA, 'GG');
+    // straordinario feriale: le prime «stFasciaOre» ore del mese alla percentuale ridotta (es. 20%), le altre alla percentuale piena (es. 30%)
+    const stFerH = r5(a.stFerMin / 60);
+    const fOre = Math.min(stFerH, Math.max(0, num(mg.stFasciaOre)));
+    const fPerc = mg.stFasciaPerc != null && mg.stFasciaPerc !== '' ? num(mg.stFasciaPerc) : 20;
+    if (fOre > 0) voce('Straordinario ' + fPerc + '%', r5(tOra * (1 + fPerc / 100)), fOre, 'ORE');
+    voce('Straordinario ' + num(mg.stFeriale) + '%', r5(tOra * (1 + num(mg.stFeriale) / 100)), r5(stFerH - fOre), 'ORE');
+    voce('Straordinario festivo ' + num(mg.stFestivo) + '%', r5(tOra * (1 + num(mg.stFestivo) / 100)), r5(a.stFestMin / 60), 'ORE');
+    voce('Festività non godute', r5(tGiorno * num(mg.festivitaNG) / 100), a.festLav, 'GG');
+    voce('Magg. lavoro festivo ' + num(mg.lavFestivo) + '%', r5(tOra * num(mg.lavFestivo) / 100), r5(a.ordFestMin / 60), 'ORE');
+    voce('Permessi lavorati', r5(tGiorno * num(mg.permessoLav) / 100), a.permL, 'GG');
+    voce('Riposi non goduti ' + num(mg.riposoNG) + '%', r5(tGiorno * (1 + num(mg.riposoNG) / 100)), a.riposoNG, 'GG');
+
+    // indennità supervisore: importo lordo per ogni turno in cui il lavoratore è supervisore
+    const SV = w.sup || {};
+    if (SV.attiva !== false) {
+      const t = SV.tariffa != null && SV.tariffa !== '' ? num(SV.tariffa) : SUP_DEFAULT;
+      const q = qMan('sup', a.sup);
+      qta.sup = { nome: 'Indennità supervisore', tariffa: t, auto: a.sup, q, unit: 'GG' };
+      if (t && q) righe.push({ sez: 'comp', nome: 'Indennità supervisore', base: t, qta: q, unit: 'GG', importo: r2(t * q), id: 'sup', auto: a.sup, man: q !== a.sup });
+    }
 
     const qtaBase = (b, ind) => {
       switch (b) {
         case 'lavorati': return a.lav;
         case 'retribuiti': return gPagati;
         case 'notte': return a.notte;
+        case 'sup': return a.sup;
+        case 'tl': return a.tl;
         case 'oreLav': return r5((a.ordMin + a.stFerMin + a.stFestMin) / 60);
         case 'oreDom': return r5(a.domMin / 60);
         case 'oreFest': return r5(a.ordFestMin / 60);
@@ -942,11 +1036,13 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     };
     const indRows = [];
     (w.indennita || []).forEach((ind) => {
-      const q = qtaBase(ind.base, ind);
+      const auto = qtaBase(ind.base, ind);
+      const q = qMan(ind.id, auto);
       const t = num(ind.tariffa);
-      if (!q || !t) return;
       const unit = (BASI_IND[ind.base] || {}).unit || '';
-      const row = { sez: ind.figurativa ? 'fig' : 'comp', nome: ind.nome, base: t, qta: q, unit, importo: r2(t * q), sost: !!ind.sost };
+      qta[ind.id] = { nome: ind.nome, tariffa: t, auto, q, unit };
+      if (!q || !t) return;
+      const row = { sez: ind.figurativa ? 'fig' : 'comp', nome: ind.nome, base: t, qta: q, unit, importo: r2(t * q), sost: !!ind.sost, nonImp: !!ind.nonImp && !ind.figurativa, id: ind.id, auto, man: q !== auto };
       righe.push(row); indRows.push(row);
     });
     (mese.extra || []).forEach((x) => {
@@ -958,45 +1054,51 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
 
     const comp = righe.filter((r) => r.sez === 'comp');
     const totComp = r2(comp.reduce((s, r) => s + r.importo, 0));
-    const impLordo = comp.filter((r) => !r.nonImp).reduce((s, r) => s + r.importo, 0);
-    const impInps = Math.round(impLordo + 1e-7);
+    const impEsatto = comp.filter((r) => !r.nonImp).reduce((s, r) => s + r.importo, 0);
+    const impInps = Math.round(impEsatto + 1e-7); // imponibile previdenziale arrotondato all'euro (come stampato); i contributi usano l'importo esatto
 
-    // contributi
+    // contributi a carico del lavoratore. I lavoratori salvati con le versioni precedenti usano l'imponibile arrotondato all'euro
+    // (contrArrotonda assente = vero); i nuovi lavoratori usano l'importo esatto, che coincide con il cedolino di novembre 2026.
+    const baseImp = w.contrArrotonda !== false ? impInps : impEsatto;
     let dedContr = 0;
     (w.contributi || []).forEach((c) => {
-      const base = c.base === 'pagaBase' ? num(w.retr.pagaBase) : c.base === 'retribuzione' ? baseMensile : impInps;
+      const base = c.base === 'pagaBase' ? R.pagaBase : c.base === 'retribuzione' ? baseMensile : baseImp;
       const imp = r2(base * num(c.aliquota) / 100);
       if (!imp) return;
-      righe.push({ sez: 'tratt', nome: c.nome, base, qta: num(c.aliquota), unit: '%', importo: imp, contributo: true });
+      righe.push({ sez: 'tratt', nome: c.nome, base: c.base === 'imponibile' ? impInps : base, qta: num(c.aliquota), unit: '%', importo: imp, contributo: true });
       if (c.deducibile) dedContr += imp;
     });
 
-    // imposta sostitutiva (L. 199/2025 c. 10)
-    const S = w.fisc.sost || {};
-    let sostBase = 0, sostImposta = 0;
+    // imposta sostitutiva sulle indennità notturne e festive (L. 199/2025 c. 10-11): 15%, franchigia annua 1.500 euro
+    const S = (w.fisc && w.fisc.sost) || {};
+    let sostBase = 0, sostImposta = 0, sostLimitata = false;
     if (S.attiva) {
       sostBase = S.modo === 'auto' ? r2(indRows.filter((r) => r.sost).reduce((s, r) => s + r.importo, 0)) : r2(num(S.manuale));
-      sostBase = Math.min(sostBase, Math.max(0, totComp));
+      const tetto = S.tetto != null && S.tetto !== '' ? num(S.tetto) : 1500;
+      if (tetto > 0) { const residuo = Math.max(0, r2(tetto - num(S.usatoPrima))); if (sostBase > residuo + 0.004) { sostBase = residuo; sostLimitata = true; } }
+      sostBase = Math.min(sostBase, Math.max(0, r2(impEsatto)));
       sostImposta = r2(sostBase * num(S.aliquota) / 100);
     }
 
     // IRPEF
-    const impIrpef = Math.max(0, r2(totComp - dedContr - sostBase));
-    const mens = num(w.fisc.mensilita) || 12;
-    const lorda = r2(irpefAnnua(impIrpef * mens, w.fisc.scaglioni) / mens);
+    const F = w.fisc || {};
+    const impIrpef = Math.max(0, r2(impEsatto - dedContr - sostBase));
+    const mens = num(F.mensilita) || 12;
+    const lorda = r2(irpefAnnua(impIrpef * mens, F.scaglioni || []) / mens);
     let dLav, dCon, dUlt;
-    const D = w.fisc.detr || {};
+    const D = F.detr || {};
     if (D.modo === 'stima') {
       const st = stimaDetrazioni(impIrpef * mens, D.coniuge !== 0 && D.coniugeACarico);
-      dLav = r2(st.lav / mens); dCon = r2(st.con / mens); dUlt = r2(st.ult / mens);
+      dLav = r2(st.lav * GIORNI_DETRAZIONE / 365); dCon = r2(st.con * GIORNI_DETRAZIONE / 365); dUlt = r2(st.ult * GIORNI_DETRAZIONE / 365);
     } else { dLav = r2(num(D.lavoro)); dCon = r2(num(D.coniuge)); dUlt = r2(num(D.ulteriore)); }
+    const dFigli = r2(num(D.figli));
     const dAltre = r2(num(D.altre));
-    const detrTot = r2(dLav + dCon + dUlt + dAltre);
+    const detrTot = r2(dLav + dCon + dUlt + dFigli + dAltre);
     const ritenuta = Math.max(0, r2(lorda - detrTot));
 
     if (ritenuta) righe.push({ sez: 'tratt', nome: 'Ritenute IRPEF', importo: ritenuta, irpef: true });
-    if (sostImposta) righe.push({ sez: 'tratt', nome: 'Imposta sostitutiva 15% (L. 199/25 c.10)'.replace('15', String(num(S.aliquota))), importo: sostImposta });
-    const addiz = [['Addizionale regionale', w.fisc.addizRegionale], ['Addizionale comunale', w.fisc.addizComunale], ['Acconto addizionale comunale', w.fisc.accontoComunale]];
+    if (sostImposta) righe.push({ sez: 'tratt', nome: 'Imposta sostitutiva ' + num(S.aliquota) + '% (L. 199/25 c.10)', importo: sostImposta });
+    const addiz = [['Addizionale regionale', F.addizRegionale], ['Addizionale comunale', F.addizComunale], ['Acconto addizionale comunale', F.accontoComunale]];
     addiz.forEach(([n, v]) => { if (num(v)) righe.push({ sez: 'tratt', nome: n, importo: r2(num(v)) }); });
     (w.trattenute || []).forEach((t) => { if (num(t.importo)) righe.push({ sez: 'tratt', nome: t.nome, importo: r2(num(t.importo)) }); });
     const prec = r2(num(w.arrot && w.arrot.precedente));
@@ -1020,10 +1122,12 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     const ferie = { residuo: num(w.ferie && w.ferie.residuoAP), maturato: matPrima + annue / 12, goduto: godPrima + a.FE };
     ferie.saldo = ferie.residuo + ferie.maturato - ferie.goduto;
 
+    if (sostLimitata) avvisi.push('Hai raggiunto il limite annuo di 1.500 euro per l’imposta sostitutiva: il resto è tassato in modo ordinario.');
+
     return {
-      agg: a, righe, tGiorno, tOra, baseMensile, gRetr, gPagati,
+      agg: a, righe, tGiorno, tOra, baseMensile, gRetr, gPagati, retr: R, avvisi, qta,
       tot: { competenze: totComp, trattenute: totTratt, nettoPre, arrot, netto, impInps, impIrpef, lorda,
-        detrazioni: { lav: dLav, con: dCon, ult: dUlt, altre: dAltre, tot: detrTot }, ritenuta, sostBase, sostImposta,
+        detrazioni: { lav: dLav, con: dCon, ult: dUlt, figli: dFigli, altre: dAltre, tot: detrTot }, ritenuta, sostBase, sostImposta,
         contributiDedotti: r2(dedContr) },
       ferie,
     };
@@ -1033,20 +1137,54 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   let _id = 0;
   const uid = (p) => p + Date.now().toString(36) + (++_id).toString(36) + Math.random().toString(36).slice(2, 5);
 
+  // Indennità che il lavoratore può aggiungere con un tocco. «CCNL» = previste dal contratto nazionale,
+  // «cedolino Bari» = importi letti su un cedolino reale di un istituto di Bari: vanno verificati sul proprio.
+  const CATALOGO_IND = [
+    { k: 'notte-fisso', nome: 'Ind. lavoro notturno (piantonamento fisso, centrale)', tariffa: 4.18, base: 'notte', sost: true, fonte: 'CCNL', nota: 'Per ogni turno notturno' },
+    { k: 'notte-valori', nome: 'Ind. lavoro notturno (ispettive, trasporto valori)', tariffa: 5.61, base: 'notte', sost: true, fonte: 'CCNL', nota: 'Per ogni turno notturno' },
+    { k: 'domenica', nome: 'Ind. lavoro domenicale', tariffa: 0.71, base: 'oreDom', fonte: 'CCNL', nota: 'Per ogni ora lavorata di domenica' },
+    { k: 'centrale', nome: 'Ind. operatore di centrale (tipo B o C)', tariffa: 4.5, base: 'lavorati', fonte: 'CCNL art. 30', nota: 'Per ogni giorno lavorato' },
+    { k: 'radiogeno', nome: 'Ind. controllo radiogeno in aeroporto', tariffa: 2, base: 'lavorati', fonte: 'CCNL art. 30', nota: 'Per ogni giorno lavorato' },
+    { k: 'caposcorta', nome: 'Ind. caposcorta trasporto valori', tariffa: 0.5, base: 'oreLav', fonte: 'CCNL art. 30', nota: 'Per ogni ora lavorata' },
+    { k: 'piant-diurno', nome: 'Piantonamento fisso diurno', tariffa: 0.65, base: 'lavorati', fonte: 'cedolino Bari', nota: 'Per i giorni di piantonamento: se sono meno dei giorni lavorati, scrivi i giorni nel cedolino del mese' },
+    { k: 'aeroporto', nome: 'Supplemento aeroporto', tariffa: 4.13, base: 'lavorati', fonte: 'cedolino Bari', nota: 'Per ogni giorno lavorato in aeroporto' },
+    { k: 'buoni-pasto', nome: 'Buoni pasto', tariffa: 5.29, base: 'lavorati', figurativa: true, fonte: 'cedolino Bari/BAT', nota: 'Voce figurativa: non entra nel netto' },
+    { k: 'fasiv', nome: 'Contributo FASIV a carico azienda (fig.)', tariffa: 10, base: 'mese', figurativa: true, fonte: 'CCNL', nota: 'Voce figurativa: non entra nel netto' },
+    { k: 'rimb-armi', nome: 'Rimborso porto d’armi', tariffa: 0, base: 'mese', nonImp: true, fonte: 'cedolino Bari', nota: 'Scrivi l’importo: non è soggetto a contributi e IRPEF' },
+  ];
+  function indDaCatalogo(k) {
+    const c = CATALOGO_IND.find((x) => x.k === k); if (!c) return null;
+    return { id: uid('i'), nome: c.nome, tariffa: c.tariffa, base: c.base, qta: 1, figurativa: !!c.figurativa, sost: !!c.sost, nonImp: !!c.nonImp };
+  }
+  // Contributi a carico del lavoratore letti su un cedolino reale (vigilanza privata, Puglia, azienda oltre 15 dipendenti)
+  function contributiVigilanza() {
+    return [
+      { id: uid('c'), nome: 'Contributo IVS', aliquota: 9.19, base: 'imponibile', deducibile: true },
+      { id: uid('c'), nome: 'FIS D.Lgs. 148/2015', aliquota: 0.26667, base: 'imponibile', deducibile: true },
+      { id: uid('c'), nome: 'Contributo CIGS', aliquota: 0.3, base: 'imponibile', deducibile: true },
+      { id: uid('c'), nome: 'E.BI.N.VI.P.', aliquota: 0.2, base: 'imponibile', deducibile: false },
+      { id: uid('c'), nome: 'E.BI.Vi. Puglia', aliquota: 0.1, base: 'pagaBase', deducibile: false },
+      { id: uid('c'), nome: 'Contributo COASCO', aliquota: 0.1, base: 'pagaBase', deducibile: false },
+    ];
+  }
+  const maggVigilanza = () => ({ stFeriale: 30, stFestivo: 40, lavFestivo: 35, riposoNG: 40, festivitaNG: 100, permessoLav: 100, malattia: 100, stFasciaOre: 0, stFasciaPerc: 20 });
+  const scaglioni2026 = () => [{ fino: 28000, aliquota: 23 }, { fino: 50000, aliquota: 33 }, { fino: null, aliquota: 43 }];
+
   function nuovoLavoratore(nome) {
     return {
-      id: uid('w'), nome: nome || 'Nuovo lavoratore', matricola: '', azienda: '', qualifica: '', livello: '', ccnl: '', assunzione: '', patrono: '',
-      retr: { pagaBase: 0, scatti: 0, adPersonam: 0, altri: [] },
+      id: uid('w'), contrArrotonda: false, nome: nome || 'Nuovo lavoratore', matricola: '', azienda: '', qualifica: 'Guardia particolare giurata', livello: '', ccnl: CCNL.nome, assunzione: '', patrono: '',
+      retr: { modo: 'ccnl', liv: '4', scattiN: 0, scattoImp: '', pagaBase: 0, scatti: 0, adPersonam: 0, altri: [] },
       div: { giorni: 26, ore: 173 },
       turno: { ord: '7:15', str: '', v2: 1 },
-      magg: { stFeriale: 30, stFestivo: 40, lavFestivo: 35, riposoNG: 40, festivitaNG: 100, permessoLav: 100, malattia: 100 },
-      indennita: [],
-      contributi: [{ id: uid('c'), nome: 'Contributo IVS', aliquota: 9.19, base: 'imponibile', deducibile: true }],
+      magg: maggVigilanza(),
+      sup: { attiva: true, tariffa: SUP_DEFAULT },
+      indennita: [indDaCatalogo('notte-fisso'), indDaCatalogo('domenica')],
+      contributi: contributiVigilanza(),
       fisc: {
-        mensilita: 12,
-        scaglioni: [{ fino: 28000, aliquota: 23 }, { fino: 50000, aliquota: 33 }, { fino: null, aliquota: 43 }],
-        sost: { attiva: false, aliquota: 15, modo: 'auto', manuale: 0 },
-        detr: { modo: 'stima', lavoro: 0, coniuge: 0, ulteriore: 0, altre: 0, coniugeACarico: false },
+        mensilita: 14,
+        scaglioni: scaglioni2026(),
+        sost: { attiva: true, aliquota: 15, modo: 'auto', manuale: 0, tetto: 1500, usatoPrima: 0 },
+        detr: { modo: 'stima', lavoro: 0, coniuge: 0, ulteriore: 0, figli: 0, altre: 0, coniugeACarico: false },
         addizRegionale: 0, addizComunale: 0, accontoComunale: 0,
       },
       trattenute: [],
@@ -1056,12 +1194,37 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     };
   }
 
+  // Completa un lavoratore salvato con una versione precedente: aggiunge solo i campi che mancano, non cambia mai quelli presenti.
+  function ensure(w) {
+    if (!w || typeof w !== 'object') return w;
+    const set = (o, k, v) => { if (o[k] == null) o[k] = v; };
+    const obj = (o, k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; };
+    const arr = (o, k) => { if (!Array.isArray(o[k])) o[k] = []; return o[k]; };
+    const r = obj(w, 'retr');
+    set(r, 'modo', 'manuale'); set(r, 'liv', ''); set(r, 'scattiN', 0); set(r, 'scattoImp', ''); set(r, 'pagaBase', 0); set(r, 'scatti', 0); set(r, 'adPersonam', 0); arr(r, 'altri');
+    const s = obj(w, 'sup'); if (s.attiva == null) s.attiva = true; if (s.tariffa == null || s.tariffa === '') s.tariffa = SUP_DEFAULT;
+    const mg = obj(w, 'magg'); set(mg, 'stFasciaOre', 0); set(mg, 'stFasciaPerc', 20);
+    ['stFeriale', 'stFestivo', 'lavFestivo', 'riposoNG', 'festivitaNG', 'permessoLav', 'malattia'].forEach((k) => set(mg, k, maggVigilanza()[k]));
+    const dv = obj(w, 'div'); set(dv, 'giorni', 26); set(dv, 'ore', 173);
+    const tu = obj(w, 'turno'); set(tu, 'ord', '7:15');
+    arr(w, 'indennita'); arr(w, 'contributi'); arr(w, 'trattenute');
+    const f = obj(w, 'fisc'); set(f, 'mensilita', 12); if (!Array.isArray(f.scaglioni) || !f.scaglioni.length) f.scaglioni = scaglioni2026();
+    const so = obj(f, 'sost'); set(so, 'attiva', false); set(so, 'aliquota', 15); set(so, 'modo', 'auto'); set(so, 'manuale', 0); set(so, 'tetto', 1500); set(so, 'usatoPrima', 0);
+    const de = obj(f, 'detr'); set(de, 'modo', 'stima'); set(de, 'lavoro', 0); set(de, 'coniuge', 0); set(de, 'ulteriore', 0); set(de, 'figli', 0); set(de, 'altre', 0); set(de, 'coniugeACarico', false);
+    set(f, 'addizRegionale', 0); set(f, 'addizComunale', 0); set(f, 'accontoComunale', 0);
+    const ar = obj(w, 'arrot'); set(ar, 'modo', 'eccesso'); set(ar, 'precedente', 0);
+    const fe = obj(w, 'ferie'); set(fe, 'residuoAP', 0); set(fe, 'annue', 26);
+    ['nome', 'matricola', 'azienda', 'qualifica', 'livello', 'ccnl', 'assunzione', 'patrono'].forEach((k) => set(w, k, ''));
+    return w;
+  }
+
   function demoLavoratore() {
     const w = nuovoLavoratore('D’Agostino Alessandro Filippo');
     w.id = 'w-demo';
     Object.assign(w, { matricola: '000045', azienda: 'Securpol S.p.A. – Operativi Bari', qualifica: 'Guardia particolare giurata', livello: 'Livello 4', ccnl: 'CNEL HV17', assunzione: '2004-08-05' });
-    w.retr = { pagaBase: 1468.88, scatti: 126.78, adPersonam: 59.22, altri: [] };
+    w.retr = { modo: 'manuale', liv: '', scattiN: 0, scattoImp: '', pagaBase: 1468.88, scatti: 126.78, adPersonam: 59.22, altri: [] };
     w.turno = { ord: '7:15', str: '', v2: 1 };
+    w.sup = { attiva: true, tariffa: SUP_DEFAULT };
     w.indennita = [
       { id: 'i1', nome: 'Ind. lavoro domenica', tariffa: 0.71, base: 'retribuiti', qta: 1, figurativa: false, sost: true },
       { id: 'i2', nome: 'Ind. lavoro notturno (SNPF)', tariffa: 4.18, base: 'lavorati', qta: 1, figurativa: false, sost: true },
@@ -1078,8 +1241,9 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       { id: 'c5', nome: 'E.BI.Vi. Puglia', aliquota: 0.1, base: 'pagaBase', deducibile: false },
       { id: 'c6', nome: 'Contributo COASCO', aliquota: 0.1, base: 'pagaBase', deducibile: false },
     ];
-    w.fisc.sost = { attiva: true, aliquota: 15, modo: 'manuale', manuale: 108.7 };
-    w.fisc.detr = { modo: 'manuale', lavoro: 121.34, coniuge: 57.5, ulteriore: 64.28, altre: 0, coniugeACarico: true };
+    w.fisc.mensilita = 12; w.contrArrotonda = true;
+    w.fisc.sost = { attiva: true, aliquota: 15, modo: 'manuale', manuale: 108.7, tetto: 1500, usatoPrima: 0 };
+    w.fisc.detr = { modo: 'manuale', lavoro: 121.34, coniuge: 57.5, ulteriore: 64.28, figli: 0, altre: 0, coniugeACarico: true };
     w.fisc.addizRegionale = 45.33; w.fisc.addizComunale = 17.18; w.fisc.accontoComunale = 9.32;
     w.trattenute = [{ id: 't1', nome: 'Rata prestito finanziaria', importo: 150 }];
     w.arrot = { modo: 'eccesso', precedente: 0.38 };
@@ -1099,6 +1263,41 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return { wid: wid || 'w-demo', ym: '2026-11', giorni, extra: [], ferie: { maturatoPrima: 19.16666, godutoPrima: 19 } };
   }
 
+  // Esempio livello 4 costruito su un cedolino reale di novembre 2026 (dati personali tolti): il calcolo deve coincidere al centesimo.
+  function demoLavoratore2() {
+    const w = nuovoLavoratore('Esempio livello 4');
+    w.id = 'w-demo2';
+    w.azienda = 'Istituto di vigilanza – Bari';
+    w.retr = { modo: 'ccnl', liv: '4', scattiN: 6, scattoImp: '', pagaBase: 0, scatti: 0, adPersonam: 0, altri: [] };
+    w.ferie = { residuoAP: 28.865, annue: 23 };
+    w.indennita = [
+      { id: 'd2-dom', nome: 'Ind. lavoro domenicale', tariffa: 0.71, base: 'oreDom', qta: 1, figurativa: false, sost: false },
+      { id: 'd2-pia', nome: 'Piantonamento fisso diurno', tariffa: 0.65, base: 'lavorati', qta: 1, figurativa: false, sost: false },
+      { id: 'd2-not', nome: 'Ind. lavoro notturno', tariffa: 4.18, base: 'notte', qta: 1, figurativa: false, sost: true },
+      { id: 'd2-aer', nome: 'Supplemento aeroporto', tariffa: 4.13, base: 'lavorati', qta: 1, figurativa: false, sost: false },
+      { id: 'd2-arm', nome: 'Rimborso porto d’armi', tariffa: 47.75, base: 'mese', qta: 1, figurativa: false, sost: false, nonImp: true },
+      { id: 'd2-buo', nome: 'Buoni pasto', tariffa: 5.29, base: 'lavorati', qta: 1, figurativa: true, sost: false },
+      { id: 'd2-fas', nome: 'Contributo FASIV a carico azienda (fig.)', tariffa: 10, base: 'mese', qta: 1, figurativa: true, sost: false },
+    ];
+    w.fisc.sost = { attiva: true, aliquota: 15, modo: 'manuale', manuale: 30.13, tetto: 1500, usatoPrima: 0 };
+    w.fisc.detr = { modo: 'manuale', lavoro: 175.07, coniuge: 0, ulteriore: 82.19, figli: 57.24, altre: 0, coniugeACarico: false };
+    w.fisc.addizRegionale = 32.38; w.fisc.addizComunale = 13.19; w.fisc.accontoComunale = 6.92;
+    w.trattenute = [{ id: 'd2-pre', nome: 'Rata prestito finanziaria', importo: 211 }];
+    w.arrot = { modo: 'eccesso', precedente: 0.99 };
+    w.riferimento = { ym: '2026-11', competenze: 2136.67, trattenute: 592.08, netto: 1545 };
+    return w;
+  }
+  function demoMese2(wid) {
+    const st = { 3: 90, 4: 105, 5: 105, 6: 45, 7: 105, 11: 45, 12: 45, 13: 105, 14: 75, 15: 105, 18: 45, 19: 105, 20: 105, 21: 105, 22: 60, 23: 45, 26: 105, 27: 105, 28: 45, 29: 105, 30: 15 };
+    const giorni = {};
+    Object.keys(st).forEach((g) => { giorni[g] = { t: 'L', o: 435, s: st[g] }; });
+    [1, 8, 9, 16, 17, 24, 25].forEach((g) => { giorni[g] = { t: 'R' }; });
+    [2, 10].forEach((g) => { giorni[g] = { t: 'FE' }; });
+    [3, 4, 5, 6, 7, 11, 12, 13].forEach((g) => { giorni[g].n = true; });
+    [5, 12, 19].forEach((g) => { giorni[g].sv = true; });
+    // il cedolino conta 32,25 ore di domenica e 13 giorni di piantonamento: quantità inserite a mano per il mese
+    return { wid: wid || 'w-demo2', ym: '2026-11', giorni, extra: [], ferie: { godutoPrima: 23 }, qtaMan: { 'd2-dom': 32.25, 'd2-pia': 13 } };
+  }
 
   // ---------- lettura del cedolino -> parametri ----------
   const lc = (v) => String(v == null ? '' : v);
@@ -1131,7 +1330,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     const tG = r5(tot / giorni), tO = r5(tot / ore);
     const retribuiti = comp.filter((r) => /^(retribuzione|ferie|permess\w*\s+retribuit|malattia|festivit[^\s]*\s+godut)/i.test(r.d) && r.u === 'GG').reduce((s, r) => s + r.q, 0) || giorni;
 
-    const magg = {}; const ind = []; const rateOf = (r) => r.base || (r.q ? r.imp / r.q : 0);
+    const magg = {}; const ind = []; let supDraft = null; const rateOf = (r) => r.base || (r.q ? r.imp / r.q : 0);
     comp.forEach((r) => {
       const d = r.d; const rate = rateOf(r);
       if (/^(retribuzione|ferie|permess\w*\s+retribuit|festivit[^\s]*\s+godut|ratei)/i.test(d)) return;
@@ -1142,6 +1341,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       if (/festivit[^\s]*\s+non/i.test(d) && rate) { magg.festivitaNG = Math.round(rate / tG * 100); return; }
       if (/permess\w*\s+lavor/i.test(d) && rate) { magg.permessoLav = Math.round(rate / tG * 100); return; }
       if (/malattia/i.test(d) && rate) { magg.malattia = Math.round(rate / tG * 100); return; }
+      if (/coordinam|supervis/i.test(d) && r.u === 'GG' && rate) { supDraft = { attiva: true, tariffa: rate }; return; }
       ind.push(indFrom(r, false, retribuiti));
     });
     fig.forEach((r) => ind.push(indFrom(r, true, retribuiti)));
@@ -1181,7 +1381,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     });
 
     const dt = imp.detrazioni || {};
-    const detr = { modo: 'manuale', lavoro: num(dt.lavoro), coniuge: num(dt.coniuge), ulteriore: num(dt.ulteriore), altre: r2(num(dt.figli) + num(dt.altre)), coniugeACarico: num(dt.coniuge) > 0 };
+    const detr = { modo: 'manuale', lavoro: num(dt.lavoro), coniuge: num(dt.coniuge), ulteriore: num(dt.ulteriore), figli: num(dt.figli), altre: num(dt.altre), coniugeACarico: num(dt.coniuge) > 0 };
     const nettoStamp = num(tt.netto);
     const arr = { modo: nettoStamp && Math.abs(nettoStamp - Math.round(nettoStamp)) < 0.005 ? 'eccesso' : 'nessuno', precedente: arrPrec };
     const fe = x.ferie || {}; const mm = /^\d{4}-(\d{2})$/.test(lc(x.mese)) ? +lc(x.mese).slice(5) : 0;
@@ -1199,6 +1399,7 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
       fisc: { sost, detr, addizRegionale: addR, addizComunale: addC, accontoComunale: accC }, arrot: arr,
       ferie: { residuoAP: num(fe.residuo_ap), annue },
       riferimento: { ym: lc(x.mese), competenze: num(tt.competenze), trattenute: num(tt.trattenute), netto: nettoStamp },
+      sup: supDraft,
       warnings: W,
     };
     return draft;
@@ -1211,8 +1412,17 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
   }
   function applyDraft(d, base) {
     const w = base ? JSON.parse(JSON.stringify(base)) : nuovoLavoratore(d.nome || 'Nuovo lavoratore');
+    ensure(w);
     ['nome', 'matricola', 'azienda', 'qualifica', 'livello', 'ccnl', 'assunzione'].forEach((k) => { if (d[k]) w[k] = d[k]; });
-    w.retr = { pagaBase: d.retr.pagaBase, scatti: d.retr.scatti, adPersonam: d.retr.adPersonam, altri: d.retr.altri.map((a) => ({ nome: a.nome, importo: a.importo })) };
+    w.retr = { modo: 'manuale', liv: '', scattiN: 0, scattoImp: '', pagaBase: d.retr.pagaBase, scatti: d.retr.scatti, adPersonam: d.retr.adPersonam, altri: d.retr.altri.map((a) => ({ nome: a.nome, importo: a.importo })) };
+    // se livello, paga base e scatti coincidono con la tabella CCNL del mese del cedolino, passo al calcolo automatico
+    const lv = /quadro/i.test(d.livello || '') ? 'Q' : ((String(d.livello || '').match(/[1-6]/) || [''])[0]);
+    const L = CCNL.livello(lv);
+    if (L && /^\d{4}-\d{2}$/.test(d.ym || '')) {
+      const min = CCNL.minimo(L.id, d.ym); const k = d.retr.scatti / L.scatto;
+      if (min != null && Math.abs(min - d.retr.pagaBase) < 0.005 && Math.abs(k - Math.round(k)) < 0.01 && Math.round(k) <= CCNL.scattiMax) { w.retr.modo = 'ccnl'; w.retr.liv = L.id; w.retr.scattiN = Math.round(k); w.retr.scatti = 0; w.retr.pagaBase = 0; }
+    }
+    if (d.sup) w.sup = Object.assign({}, d.sup);
     w.div = { giorni: d.div.giorni, ore: d.div.ore };
     Object.assign(w.magg, d.magg);
     w.indennita = d.indennita.filter((i) => i.inc).map((i) => ({ id: i.id, nome: i.nome, tariffa: i.tariffa, base: i.base, qta: i.qta, figurativa: !!i.figurativa, sost: !!i.sost }));
@@ -1223,11 +1433,13 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     w.arrot = Object.assign({}, d.arrot);
     w.ferie.residuoAP = d.ferie.residuoAP; if (d.ferie.annue) w.ferie.annue = d.ferie.annue;
     w.riferimento = d.riferimento && d.riferimento.netto ? Object.assign({}, d.riferimento) : w.riferimento;
+    ensure(w);
     return w;
   }
 
   const api = { mapPayslip, applyDraft, r2, r5, num, parseHM, fmtHM, festivi, infoGiorno, giorniNelMese, parseYM, MESI, GG, calcola, aggrega,
-    nuovoLavoratore, demoLavoratore, demoMese, stimaDetrazioni, irpefAnnua, BASI_IND, uid };
+    nuovoLavoratore, demoLavoratore, demoMese, demoLavoratore2, demoMese2, stimaDetrazioni, irpefAnnua, BASI_IND, uid,
+    CCNL, retribuzione, scattiNum, CATALOGO_IND, indDaCatalogo, contributiVigilanza, maggVigilanza, ensure, SUP_DEFAULT, GIORNI_DETRAZIONE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Turnario = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2822,6 +3034,19 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       ${ok ? '' : hint('Se il turno è completo, la differenza dipende di solito da una voce non ancora impostata nei Parametri (indennità, detrazioni, addizionali).')}</div>`;
   }
 
+  const isoIt = (iso) => String(iso || '').split('-').reverse().join('/');
+  const check = (label, path, val, o) => `<label class="cb${o && o.wide ? ' wide' : ''}"><input type="checkbox" data-p="${path}" data-t="bool"${o && o.rerender ? ' data-rr' : ''}${val ? ' checked' : ''}>${esc(label)}</label>`;
+  function retrHTML(c) {
+    const R = c.retr; const parts = [];
+    if (R.modo === 'ccnl' && R.livNome) {
+      parts.push(`Paga base ${R.livNome} ${money(R.pagaBase)}${R.decorrenza ? ' (tabella dal ' + isoIt(R.decorrenza) + ')' : ''}`);
+      parts.push(`scatti ${R.scattiN} × ${money(R.scattoImp)} = ${money(R.scatti)}`);
+    } else { parts.push(`Paga base ${money(R.pagaBase)}`); parts.push(`scatti ${money(R.scatti)}`); }
+    if (R.adPersonam) parts.push('ad personam ' + money(R.adPersonam));
+    R.altri.forEach((a) => { if (num(a.importo)) parts.push(esc(a.nome) + ' ' + money(num(a.importo))); });
+    const nx = R.prossimo ? `<p class="hint">Dal ${isoIt(R.prossimo.da)} la paga base del ${esc(R.livNome)} sale a ${money(R.prossimo.importo)} €.</p>` : '';
+    return `<div class="card"><div class="grp"><h3>Retribuzione mensile</h3><div class="riga"><div class="n">${parts.join(' · ')}</div><div class="a">${money(c.baseMensile)}</div><div class="d">Giorno ${rate(c.tGiorno)} · ora ${rate(c.tOra)}</div></div></div>${nx}</div>`;
+  }
   function viewCedolino() {
     const w = curW(); const m = curM(); const c = calcola(w, m); const T = c.tot;
     const comp = c.righe.filter((r) => r.sez === 'comp'), fig = c.righe.filter((r) => r.sez === 'fig'), tr = c.righe.filter((r) => r.sez === 'tratt');
@@ -2829,34 +3054,45 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const ref = w.riferimento || { ym: S.ym, competenze: '', trattenute: '', netto: '' };
     const extra = (m.extra || []).map((x, i) => `<div class="listrow">
         <label class="f"><span>Descrizione</span><input type="text" data-ml="extra" data-i="${i}" data-lf="nome" value="${esc(x.nome)}"></label>
-        <label class="f"><span>Importo (€)</span><input type="text" class="num" inputmode="decimal" data-ml="extra" data-i="${i}" data-lf="importo" data-t="num" value="${inp(x.importo)}"></label>
-        <label class="f"><span>Tipo</span><select data-ml="extra" data-i="${i}" data-lf="tipo"><option value="competenza"${x.tipo !== 'trattenuta' ? ' selected' : ''}>Competenza</option><option value="trattenuta"${x.tipo === 'trattenuta' ? ' selected' : ''}>Trattenuta</option></select></label>
-        <div class="chk"><label><input type="checkbox" data-ml="extra" data-i="${i}" data-lf="imponibile" data-t="bool"${x.imponibile !== false ? ' checked' : ''}>Soggetta a contributi e IRPEF</label>
+        <label class="f"><span>Importo (€)</span><input type="text" class="num" inputmode="decimal" data-ml="extra" data-i="${i}" data-lf="importo" data-t="num" data-rr value="${inp(x.importo)}"></label>
+        <label class="f"><span>Tipo</span><select data-ml="extra" data-i="${i}" data-lf="tipo" data-rr><option value="competenza"${x.tipo !== 'trattenuta' ? ' selected' : ''}>Competenza</option><option value="trattenuta"${x.tipo === 'trattenuta' ? ' selected' : ''}>Trattenuta</option></select></label>
+        <div class="chk"><label><input type="checkbox" data-ml="extra" data-i="${i}" data-lf="imponibile" data-t="bool" data-rr${x.imponibile !== false ? ' checked' : ''}>Soggetta a contributi e IRPEF</label>
         <button class="btn small danger" type="button" data-mdel="extra:${i}">Rimuovi</button></div></div>`).join('');
-    return `<div class="card"><div class="slip-head"><div><h2>${esc(w.nome)}</h2><p>${esc([w.qualifica, w.livello, w.ccnl].filter(Boolean).join(' · '))}${w.matricola ? ' · matr. ' + esc(w.matricola) : ''}</p>${w.azienda ? `<p>${esc(w.azienda)}</p>` : ''}</div>
-        <div style="text-align:right"><h2>${esc(ymLabel(S.ym))}</h2><p>Retribuzione mensile ${money(c.baseMensile)} € · giorno ${rate(c.tGiorno)} · ora ${rate(c.tOra)}</p></div></div></div>
-    <div class="net"><span class="l">Netto del mese</span><span class="v">${money(T.netto)} €</span>
+    const qrows = Object.keys(c.qta).map((id) => {
+      const q = c.qta[id]; const cur = (m.qtaMan || {})[id]; const v = cur != null && cur !== '' ? inp(cur) : '';
+      return `<label class="f"><span>${esc(q.nome)}<br><small>${qty(q.auto)} ${esc(q.unit || '')} dai turni</small></span><div class="suf"><input type="text" class="num" inputmode="decimal" data-mp="qtaMan.${esc(id)}" data-t="num" data-rr placeholder="${esc(inp(q.auto))}" value="${esc(v)}"></div></label>`;
+    }).join('');
+    const mg = (k) => num(w.magg && w.magg[k]);
+    return `<div class="card"><div class="slip-head"><div><h2>${esc(w.nome)}</h2><p>${esc([w.qualifica, c.retr.modo === 'ccnl' && c.retr.livNome ? c.retr.livNome + ' CCNL Vigilanza' : w.livello, c.retr.modo === 'ccnl' ? '' : w.ccnl].filter(Boolean).join(' · '))}${w.matricola ? ' · matr. ' + esc(w.matricola) : ''}</p>${w.azienda ? `<p>${esc(w.azienda)}</p>` : ''}</div>
+        <div style="text-align:right"><h2>${esc(ymLabel(S.ym))}</h2><p>Retribuzione mensile ${money(c.baseMensile)} €</p></div></div></div>
+    ${c.avvisi.map((t) => `<div class="msg">${esc(t)}</div>`).join('')}
+    <div class="net"><span class="l">Netto del mese (stima)</span><span class="v">${money(T.netto)} €</span>
       <span class="s">Competenze ${money(T.competenze)} − trattenute ${money(T.trattenute)} = ${money(T.nettoPre)}${T.arrot ? ` · arrotondamento ${T.arrot > 0 ? '+' : ''}${money(T.arrot)}` : ''}</span>
       ${T.arrot > 0 && (w.arrot || {}).modo === 'eccesso' ? `<span class="s">Questo arrotondamento verrà trattenuto nel cedolino del mese dopo (campo «Arrotondamento mese precedente» nei Parametri).</span>` : ''}</div>
     ${riscontroHTML(c, w)}
+    ${retrHTML(c)}
     <div class="card"><div class="grp"><h3>Competenze</h3>${comp.map((r) => riga(r)).join('') || '<div class="riga"><div class="n" style="color:var(--muted)">Nessuna voce: inserisci i turni.</div></div>'}${tot('Totale competenze', T.competenze)}</div></div>
     ${fig.length ? `<div class="card"><div class="grp"><h3>Voci figurative (non entrano nel netto)</h3>${fig.map((r) => riga(r, 'fig')).join('')}</div></div>` : ''}
     <div class="card"><div class="grp"><h3>Trattenute</h3>${tr.map((r) => riga(r)).join('') || '<div class="riga"><div class="n" style="color:var(--muted)">Nessuna trattenuta.</div></div>'}${tot('Totale trattenute', T.trattenute)}</div></div>
     <div class="card"><div class="grp"><h3>Calcolo delle imposte</h3>
-      ${plain('Imponibile previdenziale', T.impInps, 'Competenze arrotondate all’euro')}
+      ${plain('Imponibile previdenziale', T.impInps, 'Competenze soggette a contributi, arrotondate all’euro')}
       ${plain('Contributi deducibili', T.contributiDedotti)}
       ${T.sostBase ? plain('Base imposta sostitutiva', T.sostBase, 'Esclusa dall’imponibile IRPEF') : ''}
       ${plain('Imponibile IRPEF', T.impIrpef)}
       ${plain('IRPEF lorda', T.lorda, 'Scaglioni applicati sull’imponibile annualizzato')}
-      ${plain('Detrazioni lavoro dipendente', D.lav)}${D.con ? plain('Detrazione coniuge', D.con) : ''}${D.ult ? plain('Ulteriore detrazione', D.ult) : ''}${D.altre ? plain('Altre detrazioni', D.altre) : ''}
+      ${plain('Detrazioni lavoro dipendente', D.lav)}${D.con ? plain('Detrazione coniuge', D.con) : ''}${D.ult ? plain('Ulteriore detrazione', D.ult) : ''}${D.figli ? plain('Detrazione figli', D.figli) : ''}${D.altre ? plain('Altre detrazioni', D.altre) : ''}
       ${tot('Ritenuta IRPEF', T.ritenuta)}</div></div>
     <div class="card"><div class="grp"><h3>Ferie (giorni)</h3>
       ${plain('Residuo anno precedente', c.ferie.residuo)}${plain('Maturato', c.ferie.maturato)}${plain('Goduto', c.ferie.goduto)}${tot('Saldo', c.ferie.saldo)}</div></div>
-    <details class="panel"><summary>Dati del mese: ferie, voci una tantum, cedolino di riferimento</summary><div class="body">
+    <details class="panel"><summary>Dati del mese: quantità, voci una tantum, ferie, cedolino di riferimento</summary><div class="body">
+      <h3>Quantità delle indennità</h3>
+      ${hint('Di solito le quantità arrivano dai turni. Se il cedolino ne conta un\'altra (per esempio ore di domenica o giorni di piantonamento), scrivila qui: vale solo per questo mese. Campo vuoto = calcolo automatico.')}
+      <div class="grid2">${qrows || hint('Nessuna indennità: aggiungile nei Parametri.')}</div>
+      <h3>Giorni e ferie</h3>
       <div class="grid2">
-        ${field('Ferie maturate prima del mese', 'ferie.maturatoPrima', (m.ferie || {}).maturatoPrima != null ? m.ferie.maturatoPrima : '', 'num', { m: 1, ph: 'automatico' })}
-        ${field('Ferie godute prima del mese', 'ferie.godutoPrima', (m.ferie || {}).godutoPrima, 'num', { m: 1 })}
-        ${field('Giorni retribuiti del mese', 'giorniConv', m.giorniConv != null ? m.giorniConv : '', 'num', { m: 1, ph: 'divisore giornaliero (' + w.div.giorni + ')' })}
+        ${field('Ferie maturate prima del mese', 'ferie.maturatoPrima', (m.ferie || {}).maturatoPrima != null ? m.ferie.maturatoPrima : '', 'num', { m: 1, ph: 'automatico', rerender: 1 })}
+        ${field('Ferie godute prima del mese', 'ferie.godutoPrima', (m.ferie || {}).godutoPrima, 'num', { m: 1, rerender: 1 })}
+        ${field('Giorni retribuiti del mese', 'giorniConv', m.giorniConv != null ? m.giorniConv : '', 'num', { m: 1, ph: 'divisore giornaliero (' + w.div.giorni + ')', rerender: 1 })}
       </div>
       <h3>Voci una tantum</h3>
       ${extra || hint('Premi, rimborsi, arretrati o trattenute valide solo per questo mese.')}
@@ -2864,18 +3100,19 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       <h3>Cedolino di riferimento</h3>
       ${hint('Inserisci i totali stampati sul cedolino reale: sopra comparirà il confronto con il calcolo.')}
       <div class="grid2">
-        ${select('Mese del cedolino', 'riferimento.ym', ref.ym, Array.from({ length: 24 }, (_, i) => { const y = E.parseYM(S.ym).y; const ym = (y - 1) + '-01'; const v = shiftYM(ym, i); return [v, ymLabel(v)]; }))}
-        ${field('Totale competenze', 'riferimento.competenze', ref.competenze, 'num', { suf: '€' })}
-        ${field('Totale trattenute', 'riferimento.trattenute', ref.trattenute, 'num', { suf: '€' })}
-        ${field('Netto del mese', 'riferimento.netto', ref.netto, 'num', { suf: '€' })}
-      </div></div></details>`;
+        ${select('Mese del cedolino', 'riferimento.ym', ref.ym, Array.from({ length: 24 }, (_, i) => { const y = E.parseYM(S.ym).y; const ym = (y - 1) + '-01'; const v = shiftYM(ym, i); return [v, ymLabel(v)]; }), { rerender: 1 })}
+        ${field('Totale competenze', 'riferimento.competenze', ref.competenze, 'num', { suf: '€', rerender: 1 })}
+        ${field('Totale trattenute', 'riferimento.trattenute', ref.trattenute, 'num', { suf: '€', rerender: 1 })}
+        ${field('Netto del mese', 'riferimento.netto', ref.netto, 'num', { suf: '€', rerender: 1 })}
+      </div></div></details>
+    <p class="hint" style="padding:0 4px">Stima organizzativa, non è il cedolino ufficiale: vale quello del tuo datore di lavoro. Le tabelle del CCNL vengono da fonti pubbliche e vanno confrontate con il tuo cedolino. Se qualcosa non torna, correggi i valori nei Parametri.</p>`;
   }
 
   // ---------- PARAMETRI ----------
-  const pc = (path) => (w) => getPath(w, path);
   function viewParametri() {
-    const w = curW(); const F = w.fisc; const D = F.detr; const S2 = F.sost;
-    const altri = (w.retr.altri || []).map((x, i) => `<div class="listrow"><label class="f"><span>Elemento</span><input type="text" data-l="retr.altri" data-i="${i}" data-lf="nome" value="${esc(x.nome)}"></label>
+    const w = curW(); const F = w.fisc; const D = F.detr; const S2 = F.sost; const R0 = w.retr;
+    const rr = E.retribuzione(w, S.ym, []); const L = E.CCNL.livello(R0.liv);
+    const altri = (R0.altri || []).map((x, i) => `<div class="listrow"><label class="f"><span>Elemento</span><input type="text" data-l="retr.altri" data-i="${i}" data-lf="nome" value="${esc(x.nome)}"></label>
         <label class="f"><span>Importo mensile (€)</span><input type="text" class="num" inputmode="decimal" data-l="retr.altri" data-i="${i}" data-lf="importo" data-t="num" value="${inp(x.importo)}"></label>
         <div class="chk"><button class="btn small danger" type="button" data-del="retr.altri:${i}">Rimuovi</button></div></div>`).join('');
     const ind = w.indennita.map((x, i) => `<div class="listrow">
@@ -2885,6 +3122,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
         ${x.base === 'mese' ? `<label class="f"><span>Quantità</span><input type="text" class="num" inputmode="decimal" data-l="indennita" data-i="${i}" data-lf="qta" data-t="num" value="${inp(x.qta)}"></label>` : ''}
         <div class="chk wide"><label><input type="checkbox" data-l="indennita" data-i="${i}" data-lf="figurativa" data-t="bool"${x.figurativa ? ' checked' : ''}>Figurativa (non entra nel netto)</label>
         <label><input type="checkbox" data-l="indennita" data-i="${i}" data-lf="sost" data-t="bool"${x.sost ? ' checked' : ''}>Rientra nell’imposta sostitutiva</label>
+        <label><input type="checkbox" data-l="indennita" data-i="${i}" data-lf="nonImp" data-t="bool"${x.nonImp ? ' checked' : ''}>Senza contributi e IRPEF (rimborso)</label>
         <button class="btn small danger" type="button" data-del="indennita:${i}">Rimuovi</button></div></div>`).join('');
     const con = w.contributi.map((x, i) => `<div class="listrow">
         <label class="f wide"><span>Descrizione</span><input type="text" data-l="contributi" data-i="${i}" data-lf="nome" value="${esc(x.nome)}"></label>
@@ -2898,16 +3136,124 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
         <div class="chk"><button class="btn small danger" type="button" data-del="trattenute:${i}">Rimuovi</button></div></div>`).join('');
     const sc = F.scaglioni.map((x, i) => `<div class="grid2"><label class="f"><span>Scaglione ${i + 1}: fino a (€ annui)</span><input type="text" class="num" inputmode="decimal" data-l="fisc.scaglioni" data-i="${i}" data-lf="fino" data-t="numnull" value="${x.fino == null ? '' : inp(x.fino)}" placeholder="oltre"></label>
         <label class="f"><span>Aliquota</span><div class="suf"><input type="text" class="num" inputmode="decimal" data-l="fisc.scaglioni" data-i="${i}" data-lf="aliquota" data-t="num" value="${inp(x.aliquota)}"><em>%</em></div></label></div>`).join('');
-    return `<details class="panel" open><summary>Anagrafica</summary><div class="body"><div class="grid2">
+    const catOpts = E.CATALOGO_IND.map((c) => `<option value="${esc(c.k)}">${esc(c.nome)} · ${rate(c.tariffa)} € · ${esc(c.fonte)}</option>`).join('');
+    let retr = '';
+    if (R0.modo === 'ccnl') {
+      retr = `<div class="grid2">
+        ${select('Livello di inquadramento', 'retr.liv', R0.liv, [['', '— scegli il livello —']].concat(E.CCNL.livelli.map((l) => [l.id, l.nome])), { rerender: 1, wide: 1 })}
+        ${field('Scatti di anzianità maturati', 'retr.scattiN', R0.scattiN, 'num', { rerender: 1, ph: '0' })}
+        ${field('Importo di uno scatto (€)', 'retr.scattoImp', R0.scattoImp == null || R0.scattoImp === '' ? '' : inp(R0.scattoImp), 'numnull', { rerender: 1, inputmode: 'decimal', ph: L ? inp(L.scatto) : 'dal livello' })}
+        ${field('Ad personam e superminimo (€ al mese)', 'retr.adPersonam', R0.adPersonam, 'num', { rerender: 1 })}
+      </div>
+      ${rr.liv ? hint(`Per ${esc(ymLabel(S.ym))}: paga base ${money(rr.pagaBase)} € ${rr.decorrenza ? '(tabella in vigore dal ' + isoIt(rr.decorrenza) + ')' : '(inserita a mano)'} + scatti ${rr.scattiN} × ${money(rr.scattoImp)} = ${money(rr.scatti)} €.${rr.prossimo ? ' Dal ' + isoIt(rr.prossimo.da) + ' la paga base sale a ' + money(rr.prossimo.importo) + ' €.' : ''} La paga base cambia da sola quando passi al mese con la nuova tabella.`) : hint('Scegli il livello: paga base e scatti si calcolano da soli per ogni mese. Il CCNL prevede al massimo ' + E.CCNL.scattiMax + ' scatti.')}`;
+    } else {
+      retr = `<div class="grid2">
+        ${field('Paga base (€ al mese)', 'retr.pagaBase', R0.pagaBase, 'num', { rerender: 1 })}
+        ${field('Scatti di anzianità (€ al mese)', 'retr.scatti', R0.scatti, 'num', { rerender: 1 })}
+        ${field('Ad personam e superminimo (€ al mese)', 'retr.adPersonam', R0.adPersonam, 'num', { rerender: 1 })}
+      </div>${hint('Inserisci gli importi come sul cedolino. Alla prossima variazione del contratto devi aggiornarli tu: con «Dal CCNL» si aggiornano da soli.')}`;
+    }
+    return `${payPanel()}
+    <details class="panel" open><summary>Anagrafica</summary><div class="body"><div class="grid2">
       ${field('Nome e cognome', 'nome', w.nome, 'text', { rerender: 1 })}
       ${field('Matricola', 'matricola', w.matricola, 'text')}
       ${field('Azienda / sede', 'azienda', w.azienda, 'text')}
       ${field('Qualifica', 'qualifica', w.qualifica, 'text')}
-    </div></div></details>
-    <details class="panel" open><summary>Turno tipo</summary><div class="body"><div class="grid2">
+      ${field('Festa del patrono (MM-GG)', 'patrono', w.patrono, 'text', { ph: '12-06' })}
+    </div>${hint('La festa del patrono vale come giorno festivo (a Bari San Nicola è il 6 dicembre: scrivi 12-06).')}</div></details>
+    <details class="panel" open><summary>Inquadramento e retribuzione</summary><div class="body">
+      <div class="grid2">${select('Come calcolare la retribuzione', 'retr.modo', R0.modo, [['ccnl', 'Dal CCNL Vigilanza (livello e scatti)'], ['manuale', 'Importi inseriti a mano']], { rerender: 1, wide: 1 })}</div>
+      ${retr}
+      <h3>Altri elementi della retribuzione</h3>
+      ${altri || hint('Eventuali altri importi fissi del cedolino che fanno parte della retribuzione mensile (compresi nella base per ora e giorno).')}
+      <div><button class="btn small" type="button" data-add="retr.altri">+ Aggiungi elemento</button></div>
+      <h3>Divisori</h3>
+      <div class="grid2">${field('Divisore giornaliero', 'div.giorni', w.div.giorni, 'num', { rerender: 1 })}${field('Divisore orario', 'div.ore', w.div.ore, 'num', { rerender: 1 })}</div>
+      ${hint('CCNL Vigilanza: 26 per la paga giornaliera e 173 per la paga oraria.')}
+    </div></details>
+    <details class="panel"><summary>Turno tipo</summary><div class="body"><div class="grid2">
       ${field('Ore ordinarie', 'turno.ord', w.turno.ord, 'hm', { ph: '7:15' })}
       ${field('Straordinario', 'turno.str', w.turno.str, 'hm', { ph: '0:00' })}
     </div>${hint('Ore ordinarie proposte quando scegli «Lavoro» in un giorno. Lo straordinario si inserisce a mano (o si calcola dall’orario di servizio).')}</div></details>
+    <details class="panel"><summary>Straordinario, maggiorazioni e supervisore</summary><div class="body">
+      <h3>Straordinario feriale</h3>
+      <div class="grid2">
+        ${field('Maggiorazione piena', 'magg.stFeriale', w.magg.stFeriale, 'num', { suf: '%', rerender: 1 })}
+        ${field('Ore al mese con maggiorazione ridotta', 'magg.stFasciaOre', w.magg.stFasciaOre, 'num', { rerender: 1 })}
+        ${field('Maggiorazione ridotta', 'magg.stFasciaPerc', w.magg.stFasciaPerc, 'num', { suf: '%', rerender: 1 })}
+      </div>
+      ${hint('Il CCNL Vigilanza (art. 79) prevede il 30% per lo straordinario feriale. Se il tuo contratto paga le prime ore al 20% e le altre al 30%, scrivi quante ore sono al 20% (0 = tutte al 30%).')}
+      <h3>Altre maggiorazioni</h3>
+      <div class="grid2">
+        ${field('Straordinario festivo', 'magg.stFestivo', w.magg.stFestivo, 'num', { suf: '%', rerender: 1 })}
+        ${field('Lavoro in giorno festivo', 'magg.lavFestivo', w.magg.lavFestivo, 'num', { suf: '%', rerender: 1 })}
+        ${field('Riposo non goduto', 'magg.riposoNG', w.magg.riposoNG, 'num', { suf: '%', rerender: 1 })}
+        ${field('Festività non goduta', 'magg.festivitaNG', w.magg.festivitaNG, 'num', { suf: '%', rerender: 1 })}
+        ${field('Permesso lavorato', 'magg.permessoLav', w.magg.permessoLav, 'num', { suf: '%', rerender: 1 })}
+        ${field('Malattia', 'magg.malattia', w.magg.malattia, 'num', { suf: '%', rerender: 1 })}
+      </div>
+      ${hint('Le maggiorazioni non si sommano: il CCNL applica la più alta (straordinario in festivo 40%, lavoro in festivo 35%, riposo settimanale lavorato 30% o 40%).')}
+      <h3>Supervisore</h3>
+      <div class="grid2">
+        ${check('Paga l’indennità per ogni turno da supervisore', 'sup.attiva', w.sup.attiva !== false, { wide: 1, rerender: 1 })}
+        ${field('Indennità lorda per turno (€)', 'sup.tariffa', w.sup.tariffa, 'num', { rerender: 1 })}
+      </div>
+      ${hint('Si conta un turno per ogni giorno lavorato in cui hai spuntato «Supervisore» nel calendario. L’indennità è lorda: paga contributi e IRPEF.')}
+    </div></details>
+    <details class="panel"><summary>Indennità e voci fisse</summary><div class="body">
+      ${ind || hint('Nessuna indennità: aggiungile dall’elenco oppure crea una voce libera.')}
+      <div class="row-actions"><select id="cat-sel" aria-label="Indennità dall’elenco" style="max-width:100%">${catOpts}</select><button class="btn small" type="button" id="cat-add">Aggiungi dall’elenco</button></div>
+      <div><button class="btn small" type="button" data-add="indennita">+ Voce libera</button></div>
+      ${hint('«CCNL» = previsto dal contratto nazionale. «cedolino Bari» = importo letto su un cedolino reale di Bari: confrontalo col tuo. Gli importi del contratto provinciale Bari/BAT non sono pubblici: inseriscili come voci libere.')}
+    </div></details>
+    <details class="panel"><summary>Contributi a carico del lavoratore</summary><div class="body">
+      ${con || hint('Nessun contributo.')}
+      <div class="row-actions"><button class="btn small" type="button" data-add="contributi">+ Aggiungi contributo</button><button class="btn small" type="button" id="reset-contr">Ripristina contributi Vigilanza</button></div>
+      <div class="grid2">${check('Calcola i contributi sull’imponibile arrotondato all’euro', 'contrArrotonda', w.contrArrotonda !== false, { wide: 1, rerender: 1 })}</div>
+      ${hint('Spunta solo se sul tuo cedolino i contributi tornano così. I contributi standard (IVS, FIS, CIGS, E.BI.N.VI.P., E.BI.Vi. Puglia, COASCO) vengono da un cedolino reale; il FIS dipende dalla dimensione dell’azienda.')}
+    </div></details>
+    <details class="panel"><summary>Imposte, detrazioni e addizionali</summary><div class="body">
+      <div class="grid2">${select('Mensilità annue', 'fisc.mensilita', F.mensilita, [['12', '12'], ['13', '13'], ['14', '14 (CCNL Vigilanza)']], { rerender: 1 })}</div>
+      <h3>Scaglioni IRPEF</h3>${sc}
+      <h3>Imposta sostitutiva su notte e festivi</h3>
+      <div class="grid2">
+        ${check('Applica l’imposta sostitutiva', 'fisc.sost.attiva', S2.attiva, { wide: 1, rerender: 1 })}
+        ${S2.attiva ? `${field('Aliquota', 'fisc.sost.aliquota', S2.aliquota, 'num', { suf: '%', rerender: 1 })}
+        ${select('Base', 'fisc.sost.modo', S2.modo, [['auto', 'Somma delle indennità spuntate'], ['manuale', 'Importo fisso del mese']], { rerender: 1 })}
+        ${S2.modo === 'manuale' ? field('Base del mese (€)', 'fisc.sost.manuale', S2.manuale, 'num', { rerender: 1 }) : ''}
+        ${field('Limite annuo (€)', 'fisc.sost.tetto', S2.tetto, 'num', { rerender: 1 })}
+        ${field('Già agevolato nei mesi precedenti (€)', 'fisc.sost.usatoPrima', S2.usatoPrima, 'num', { rerender: 1 })}` : ''}
+      </div>
+      ${hint('Legge 199/2025: 15% sulle indennità per lavoro notturno e festivo (non sullo straordinario), per redditi 2025 fino a 40.000 € e fino a 1.500 € nel 2026. Spunta le indennità che rientrano nella sezione «Indennità». Limite 0 = nessun limite.')}
+      <h3>Detrazioni</h3>
+      <div class="grid2">
+        ${select('Detrazioni lavoro dipendente', 'fisc.detr.modo', D.modo, [['stima', 'Stima automatica'], ['manuale', 'Importi del mio cedolino']], { rerender: 1, wide: 1 })}
+        ${D.modo === 'manuale' ? `${field('Lavoro dipendente (€ al mese)', 'fisc.detr.lavoro', D.lavoro, 'num', { rerender: 1 })}${field('Coniuge (€ al mese)', 'fisc.detr.coniuge', D.coniuge, 'num', { rerender: 1 })}${field('Ulteriore detrazione (€ al mese)', 'fisc.detr.ulteriore', D.ulteriore, 'num', { rerender: 1 })}`
+          : check('Coniuge a carico', 'fisc.detr.coniugeACarico', D.coniugeACarico, { wide: 1, rerender: 1 })}
+        ${field('Figli a carico (€ al mese)', 'fisc.detr.figli', D.figli, 'num', { rerender: 1 })}
+        ${field('Altre detrazioni (€ al mese)', 'fisc.detr.altre', D.altre, 'num', { rerender: 1 })}
+      </div>
+      ${hint('La stima ricalcola le detrazioni di legge sul reddito previsto: può differire di qualche euro dal tuo cedolino. Per un risultato identico passa a «Importi del mio cedolino» e copia le cifre. Per i figli scrivi sempre l’importo del cedolino.')}
+      <h3>Addizionali (rata del mese)</h3>
+      <div class="grid2">
+        ${field('Addizionale regionale (€)', 'fisc.addizRegionale', F.addizRegionale, 'num', { rerender: 1 })}
+        ${field('Addizionale comunale (€)', 'fisc.addizComunale', F.addizComunale, 'num', { rerender: 1 })}
+        ${field('Acconto addizionale comunale (€)', 'fisc.accontoComunale', F.accontoComunale, 'num', { rerender: 1 })}
+      </div>
+      ${hint('Sono rate di conguaglio che dipendono dai tuoi redditi: copiale dal cedolino (voci F09110, F09130, F09140).')}
+    </div></details>
+    <details class="panel"><summary>Altre trattenute, ferie e arrotondamento</summary><div class="body">
+      <h3>Altre trattenute mensili</h3>
+      ${tratt || hint('Rate di prestiti, cessione del quinto, quote sindacali.')}
+      <div><button class="btn small" type="button" data-add="trattenute">+ Aggiungi trattenuta</button></div>
+      <h3>Ferie</h3>
+      <div class="grid2">${field('Residuo anno precedente (giorni)', 'ferie.residuoAP', w.ferie.residuoAP, 'num', { rerender: 1 })}${field('Giorni di ferie in un anno', 'ferie.annue', w.ferie.annue, 'num', { rerender: 1 })}</div>
+      <h3>Arrotondamento del netto</h3>
+      <div class="grid2">
+        ${select('Arrotondamento', 'arrot.modo', w.arrot.modo, [['eccesso', 'All’euro per eccesso'], ['vicino', 'All’euro più vicino'], ['nessuno', 'Nessuno']], { rerender: 1 })}
+        ${field('Arrotondamento mese precedente (€)', 'arrot.precedente', w.arrot.precedente, 'num', { rerender: 1 })}
+      </div>
+    </div></details>
     <div class="card flat"><div class="row-actions">
       <button class="btn" type="button" id="dup">Duplica lavoratore</button>
       <button class="btn" type="button" id="backup">Backup e ripristino</button>
@@ -2927,7 +3273,8 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (typeof anim === 'string' && anim) { void v.offsetWidth; v.classList.add(anim); }
     if (!S.ready) { v.innerHTML = '<div class="card"><p class="lead">Carico i dati…</p></div>'; renderBar(); return; }
     if (!curW()) { v.innerHTML = emptyState(); renderBar(); return; }
-    v.innerHTML = S.tab === 'calendario' ? viewCalendario() : S.tab === 'turni' ? viewTurni() : viewParametri();
+    E.ensure(curW());
+    v.innerHTML = S.tab === 'calendario' ? viewCalendario() : S.tab === 'turni' ? viewTurni() : S.tab === 'cedolino' ? viewCedolino() : viewParametri();
     renderBar();
   }
 
@@ -2936,7 +3283,9 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   function loadDemo() {
     const w = E.demoLavoratore(); S.workers[w.id] = w; P.save('workers', w.id);
     const m = E.demoMese(w.id); S.months[mkey(w.id, m.ym)] = m; P.save('months', mkey(w.id, m.ym));
-    S.wid = w.id; S.ym = m.ym; renderView();
+    const w2 = E.demoLavoratore2(); S.workers[w2.id] = w2; P.save('workers', w2.id);
+    const m2 = E.demoMese2(w2.id); S.months[mkey(w2.id, m2.ym)] = m2; P.save('months', mkey(w2.id, m2.ym));
+    S.wid = w2.id; S.ym = m2.ym; S.tab = 'cedolino'; renderView();
   }
   function deleteWorker() {
     const id = S.wid;
@@ -3066,7 +3415,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       saveW();
       if (el.dataset.p === 'nome' && !live) renderCtl();
     } else if (el.dataset.mp) {
-      const m = editM(); const v = el.dataset.mp === 'giorniConv' || (el.dataset.mp === 'ferie.maturatoPrima' && el.value.trim() === '') ? (el.value.trim() === '' ? '' : num(el.value)) : val();
+      const m = editM(); const v = el.dataset.mp === 'giorniConv' || el.dataset.mp.startsWith('qtaMan.') || (el.dataset.mp === 'ferie.maturatoPrima' && el.value.trim() === '') ? (el.value.trim() === '' ? '' : num(el.value)) : val();
       setPath(m, el.dataset.mp, v); saveM();
     } else if (el.dataset.l) {
       const w = curW(); const arr = getPath(w, el.dataset.l); const it = arr[+el.dataset.i]; if (!it) return;
@@ -3077,7 +3426,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     } else return;
     if (live) { renderBar(); return; }
     if (t === 'num' || t === 'numnull') {
-      const keepBlank = el.value.trim() === '' && (t === 'numnull' || el.dataset.mp === 'giorniConv' || el.dataset.mp === 'ferie.maturatoPrima');
+      const keepBlank = el.value.trim() === '' && (t === 'numnull' || el.dataset.mp === 'giorniConv' || el.dataset.mp === 'ferie.maturatoPrima' || (el.dataset.mp || '').startsWith('qtaMan.'));
       if (el.tagName === 'INPUT') el.value = keepBlank ? '' : inp(num(el.value));
     }
     if (t === 'hm') el.value = fmtHM(parseHM(el.value));
@@ -3092,7 +3441,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (b.dataset.add) {
       const k = b.dataset.add;
       const defs = {
-        indennita: { id: E.uid('i'), nome: 'Nuova indennità', tariffa: 0, base: 'lavorati', qta: 1, figurativa: false, sost: false },
+        indennita: { id: E.uid('i'), nome: 'Nuova indennità', tariffa: 0, base: 'lavorati', qta: 1, figurativa: false, sost: false, nonImp: false },
         contributi: { id: E.uid('c'), nome: 'Nuovo contributo', aliquota: 0, base: 'imponibile', deducibile: false },
         trattenute: { id: E.uid('t'), nome: 'Nuova trattenuta', importo: 0 },
         'retr.altri': { nome: 'Altro elemento', importo: 0 },
@@ -3116,6 +3465,11 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       return;
     }
     switch (id) {
+      case 'cat-add': { const sel = $('#cat-sel'); const it = sel ? E.indDaCatalogo(sel.value) : null; if (!it) break; w.indennita.push(it); saveW(); renderView(); toast('Aggiunta: ' + it.nome); break; }
+      case 'reset-contr':
+        if (b.dataset.arm) { w.contributi = E.contributiVigilanza(); saveW(); renderView(); toast('Contributi Vigilanza ripristinati'); }
+        else { b.dataset.arm = '1'; b.textContent = 'Tocca ancora: sostituisce i contributi'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Ripristina contributi Vigilanza'; } }, 3500); }
+        break;
       case 'add-extra': editM().extra.push({ id: E.uid('x'), nome: '', importo: 0, tipo: 'competenza', imponibile: true }); saveM(); renderView(); break;
       case 'fill-go': fillMonth(); break;
       case 'fill-clear':
@@ -3314,10 +3668,16 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     if (!/^(content|file):/i.test(String(url))) return;
     try {
       if (S.dayG) closeModal(); if (!$('#modal').hidden) hideModal();
-      toast('Leggo il PDF…');
+      toast('Leggo il file…');
       const src = window.Capacitor.convertFileSrc(url);
       const r = await fetch(src); if (!r.ok) throw new Error('http ' + r.status);
       const blob = await r.blob();
+      const head = await blob.slice(0, 8).text();
+      if (!/^%PDF/.test(head)) {
+        const txt = await blob.text();
+        if (/^\s*[\[{]/.test(txt)) { S.dayG = null; openBackup(); bkStart(txt); return; }
+        toast('File non riconosciuto', true); return;
+      }
       const f = new File([blob], 'turni.pdf', { type: 'application/pdf' });
       if (!curW()) { addWorker(E.nuovoLavoratore('Nuovo lavoratore')); }
       S.tab = 'calendario'; const I = S.imp; I.files = [{ name: 'turni.pdf', kind: 'pdf', file: f }]; I.err = ''; I.msg = ''; I.rows = null; I.over = false;
@@ -3513,7 +3873,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
   }
 
   // ---------- PDF riepilogativo ----------
-  S.pdf = { cal: true, list: true, par: true };
+  S.pdf = { cal: true, list: true, stat: true, par: true };
   const FLAGS = (r) => [r.nt ? 'Notte' : '', r.r ? 'Riposo non goduto' : '', r.p ? 'Permesso lavorato' : '', r.sv ? 'Supervisore' : '', r.tl ? 'Team Leader' : '', r.t === 'L' && r.festivo ? 'Festivo' : ''].filter(Boolean).join(', ');
   const TLONG = { L: 'Lavoro', FE: 'Ferie', PE: 'Permesso retribuito', MA: 'Malattia', AN: 'Assenza non retr.', R: 'Riposo' };
   function buildPdf(o) {
@@ -3601,6 +3961,34 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
       [[a.ordMin, 34, [0, 0, 0]], [st, 34, [0.98, 0.58, 0.12]], [a.ordMin + st, 36, [0.92, 0.04, 0.1]]].forEach(([v, wd, cc]) => { d.text(x + wd - 3, y + 11.5, hm(v), { size: 8.5, bold: true, color: cc, align: 'right' }); x += wd; });
       y += rh + 16;
     }
+    if (o.stat) {
+      const yr = E.parseYM(S.ym).y; const Y = yearData(yr); const MSn = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+      ensure(200); heading('Statistiche ' + yr);
+      const tt = Y.mesi.reduce((s, m) => ({ lav: s.lav + m.lav, ord: s.ord + m.ord, stF: s.stF + m.stFer, stE: s.stE + m.stFest }), { lav: 0, ord: 0, stF: 0, stE: 0 });
+      const cw = [60, 70, 80, 100, 100, CW - 410];
+      const hd = ['Mese', 'Giorni', 'Ordinarie', 'Straord. feriale', 'Straord. festivo', 'Totale'];
+      const row = (vals, fill, bold, cols) => { ensure(17); if (fill) d.rect(M, y, CW, 16, { fill }); let x = M; vals.forEach((v, k) => { d.text(k === 0 ? x + 4 : x + cw[k] - 4, y + 11.5, String(v), { size: 8.5, bold: bold || k === 0, color: cols && cols[k] ? cols[k] : INK, align: k === 0 ? 'left' : 'right' }); x += cw[k]; }); y += 16; };
+      row(hd, [0.92, 0.94, 0.97], true);
+      Y.mesi.forEach((m, i) => row([MSn[i], m.lav || '', m.ord ? hm(m.ord) : '', m.stFer ? hm(m.stFer) : '', m.stFest ? hm(m.stFest) : '', m.tot ? hm(m.tot) : ''], i % 2 ? [0.975, 0.98, 0.99] : null, false, [null, null, [0, 0, 0], [0.98, 0.58, 0.12], [0.98, 0.58, 0.12], [0.92, 0.04, 0.1]]));
+      row(['Anno', tt.lav, hm(tt.ord), hm(tt.stF), hm(tt.stE), hm(tt.ord + tt.stF + tt.stE)], [0.86, 0.93, 0.9], true, [null, null, [0, 0, 0], [0.98, 0.58, 0.12], [0.98, 0.58, 0.12], [0.92, 0.04, 0.1]]);
+      y += 12;
+      // grafico a barre: ore totali per mese
+      ensure(120); d.text(M, y + 8, 'Ore totali per mese', { size: 9, bold: true, color: INK }); y += 16;
+      const mx = Math.max.apply(null, Y.mesi.map((m) => m.tot)) || 1; const bh = 80; const bw = CW / 12;
+      d.line(M, y + bh, M + CW, y + bh, [0.8, 0.83, 0.88], 0.5);
+      Y.mesi.forEach((m, i) => {
+        const h1 = bh * m.ord / mx; const h2 = bh * m.st / mx; const x = M + i * bw + bw * 0.2;
+        if (h1 > 0) d.rect(x, y + bh - h1, bw * 0.6, h1, { fill: [0.1, 0.6, 0.5] });
+        if (h2 > 0) d.rect(x, y + bh - h1 - h2, bw * 0.6, h2, { fill: [0.98, 0.58, 0.12] });
+        d.text(M + i * bw + bw / 2, y + bh + 10, MSn[i], { size: 7, color: MUT, align: 'center' });
+      });
+      y += bh + 24;
+      if (Y.pz.length) {
+        ensure(40); d.text(M, y + 8, 'Postazioni (giorni di servizio)', { size: 9, bold: true, color: INK }); y += 16;
+        Y.pz.slice(0, 12).forEach((p, i) => { ensure(16); if (i % 2 === 0) d.rect(M, y, CW, 15, { fill: [0.975, 0.98, 0.99] }); d.text(M + 4, y + 11, T.fit(p.k, 8.5, true, CW - 130), { size: 8.5, bold: true, color: INK }); d.text(M + CW - 70, y + 11, p.n + ' gg', { size: 8.5, color: INK, align: 'right' }); d.text(M + CW - 4, y + 11, hm(p.min), { size: 8.5, color: MUT, align: 'right' }); y += 15; });
+        y += 10;
+      }
+    }
     if (o.par) {
       if (o.list || o.cal) ensure(190);
       heading('Parametri del lavoratore');
@@ -3619,7 +4007,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     const chk = (k, l) => `<label class="chip"><input type="checkbox" data-pdf="${k}"${P[k] ? ' checked' : ''}>${l}</label>`;
     return `<h3>Crea PDF riepilogativo</h3>
       <p class="lead">Riepilogo di <b>${esc(ymLabel(S.ym))}</b> per <b>${esc(w ? w.nome : '')}</b>. Per un altro mese o lavoratore, chiudi e cambiali in alto.</p>
-      <div class="lk-sec"><div class="lk-t">Sezioni da includere</div><div class="wd">${chk('cal', 'Calendario')}${chk('list', 'Elenco')}${chk('par', 'Parametri')}</div></div>
+      <div class="lk-sec"><div class="lk-t">Sezioni da includere</div><div class="wd">${chk('cal', 'Calendario')}${chk('list', 'Elenco')}${chk('stat', 'Statistiche')}${chk('par', 'Parametri')}</div></div>
       <div id="pdf-msg"></div>
       <button class="btn save" type="button" id="pdf-go">${CHECK}<span>Crea PDF</span></button>
       <div class="row-actions"><button class="btn ghost" type="button" id="pdf-close">Chiudi</button></div>`;
@@ -3685,7 +4073,7 @@ ${text ? '\nTesto estratto dal PDF:' + text.slice(0, 60000) : ''}`;
     S.dayG = null; $('#modalbox').innerHTML = pdfHTML(); showModal($('#menu-btn'));
   }
   async function makePdf(b) {
-    const P = S.pdf; if (!P.cal && !P.list && !P.par) { pdfMsg('Scegli almeno una sezione.'); return; }
+    const P = S.pdf; if (!P.cal && !P.list && !P.par && !P.stat) { pdfMsg('Scegli almeno una sezione.'); return; }
     if (b.classList.contains('busy')) return; pdfMsg('');
     const lab = b.querySelector('span'); b.classList.add('busy'); lab.textContent = 'Creo il PDF…';
     try {

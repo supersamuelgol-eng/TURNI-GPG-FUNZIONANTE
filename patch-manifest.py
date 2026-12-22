@@ -12,6 +12,20 @@ flt = '''
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="file" android:mimeType="application/pdf" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
+                <data android:scheme="file" android:mimeType="application/json" />
+                <data android:scheme="content" android:mimeType="text/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\\\.json" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\\\.json" />
+            </intent-filter>
 '''
 rec = '''
         <receiver android:name=".SummaryWidget" android:exported="false" android:label="Turni GpG - Riepilogo mese">
