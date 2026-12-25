@@ -34,11 +34,11 @@ rec = '''
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/summary_widget_info" />
         </receiver>
-        <receiver android:name=".Shifts2x1Widget" android:exported="false" android:label="Turni GpG - Oggi 2x1">
+        <receiver android:name=".Netto4x2Widget" android:exported="false" android:label="Turni GpG - Netto e conteggi 4x2">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/shifts2x1_widget_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/netto4x2_widget_info" />
         </receiver>
         <receiver android:name=".Shifts2x2Widget" android:exported="false" android:label="Turni GpG - Oggi 2x2">
             <intent-filter>

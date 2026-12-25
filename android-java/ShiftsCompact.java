@@ -9,7 +9,7 @@ import org.json.JSONObject;
 
 public class ShiftsCompact {
     static RemoteViews build(Context c, boolean big) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), big ? R.layout.widget_shifts_2x2 : R.layout.widget_shifts_2x1);
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_shifts_2x2);
         JSONObject d = WidgetData.load(c);
         int bg = WidgetData.col(d, "bg", "#152038");
         int accent = WidgetData.col(d, "accent", "#45c4a8");

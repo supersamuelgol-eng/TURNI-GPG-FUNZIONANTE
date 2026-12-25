@@ -80,8 +80,8 @@ public class WidgetData {
             if (a.length > 0) m.notifyAppWidgetViewDataChanged(a, R.id.sum_list);
         } catch (Throwable e) { /* continua */ }
         try {
-            int[] s1 = m.getAppWidgetIds(new ComponentName(c, Shifts2x1Widget.class));
-            for (int id : s1) m.updateAppWidget(id, ShiftsCompact.build(c, false));
+            int[] s1 = m.getAppWidgetIds(new ComponentName(c, Netto4x2Widget.class));
+            for (int id : s1) m.updateAppWidget(id, Netto4x2Widget.build(c));
         } catch (Throwable e) { /* continua */ }
         try {
             int[] s2 = m.getAppWidgetIds(new ComponentName(c, Shifts2x2Widget.class));
