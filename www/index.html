@@ -184,6 +184,12 @@ button.btn.ghost { border-color: transparent; background: transparent; color: va
 .stat span { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .stat.ot b { color: var(--ot); }
 .stat.fer { grid-column: 1 / -1; }
+.stats .stat.fer { border: 1px solid #86e3a6; }
+.stats .stat.nt { background: #0f1b45; border-color: #2c4287; }
+.stats .stat.nt span { color: #9db4ff; }
+.stats .stat.nt b { color: #dbe5ff; }
+.stats .stat.mal { border-color: #e5484d; background: color-mix(in srgb, #e5484d 12%, var(--surface)); }
+.stats .stat.mal span, .stats .stat.mal b { color: #e5484d; }
 .stat.fer .fer-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .stat.fer .fer-top b { font-size: 24px; }
 .stat.fer .fer-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
@@ -597,7 +603,7 @@ html[data-look="neon"] details.panel#pay { border-color: var(--tc-slip); box-sha
 .sp-title span { display: inline-block; }
 .sp-title .sp { width: .35em; }
 .sp-line { height: 3px; width: 0; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--nb), var(--nc), var(--nb), transparent); box-shadow: 0 0 14px var(--nb); }
-.sp-by { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); font: 500 10px/1.2 var(--sans); letter-spacing: .08em; color: rgba(214,246,255,.6); opacity: 0; animation: spby .8s 2.4s ease-out forwards; }
+.sp-by { position: absolute; left: 0; right: 0; text-align: center; padding: 0 14px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); font: 500 10px/1.2 var(--sans); letter-spacing: .08em; color: rgba(214,246,255,.6); opacity: 0; animation: spby .8s 2.4s ease-out forwards; }
 @keyframes spby { to { opacity: 1; } }
 .sp-sub { margin: 0; font: 600 clamp(13px, 3.6vw, 18px)/1.2 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: #8fdcff; text-shadow: 0 0 10px var(--nb); opacity: 0; }
 @keyframes spletter { 0% { opacity: 0; transform: translateY(14px); filter: blur(5px); } 100% { opacity: 1; transform: none; filter: none; } }
@@ -1750,7 +1756,107 @@ html[data-look="glass"] .monthnav button:hover { background: rgba(255,255,255,.1
     return out;
   }
 
-  const api = { unisciContratto, contrattoCorrente, validaContratto, diffContratto, applicaContratto, allineaLavoratore, scegliContratto, CONTRATTO_BASE, CONTRATTO_META, ptAuto, mapPayslip, applyDraft, meseRiferimento, r2, r5, num, parseHM, fmtHM, festivi, infoGiorno, giorniNelMese, parseYM, MESI, GG, calcola, aggrega,
+  // ---------- lettura locale del testo di un contratto (PDF già convertito in righe): nessun servizio esterno ----------
+  // Cerca le tabelle dei minimi per livello (livelli in riga e date in colonna, oppure l'inverso) e gli scatti di anzianità.
+  // Non tocca maggiorazioni e indennità: quelle restano come sono. Il risultato passa sempre dal confronto prima di essere applicato.
+  const MESI_IT = { gen: 1, feb: 2, mar: 3, apr: 4, mag: 5, giu: 6, lug: 7, ago: 8, set: 9, ott: 10, nov: 11, dic: 12 };
+  const RE_MESE = '(gen(?:naio)?|feb(?:braio)?|mar(?:zo)?|apr(?:ile)?|mag(?:gio)?|giu(?:gno)?|lug(?:lio)?|ago(?:sto)?|set(?:tembre)?|ott(?:obre)?|nov(?:embre)?|dic(?:embre)?)\\.?';
+  function dateInRiga(s) {
+    const out = []; const usate = [];
+    const libero = (a, b) => !usate.some((u) => a < u[1] && b > u[0]);
+    const push = (idx, len, y, m, d) => { if (y >= 2015 && y <= 2045 && m >= 1 && m <= 12 && d >= 1 && d <= 31 && libero(idx, idx + len)) { usate.push([idx, idx + len]); out.push({ i: idx, iso: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') }); } };
+    let m;
+    const r1 = /(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/g; while ((m = r1.exec(s))) push(m.index, m[0].length, +m[3], +m[2], +m[1]);
+    const r2 = new RegExp('(\\d{1,2})\\s*[°º^]?\\s*' + RE_MESE + '\\s+(\\d{4})', 'gi'); while ((m = r2.exec(s))) push(m.index, m[0].length, +m[3], MESI_IT[m[2].slice(0, 3).toLowerCase()], +m[1]);
+    const r3 = new RegExp('\\b' + RE_MESE + '\\s+(\\d{4})', 'gi'); while ((m = r3.exec(s))) push(m.index, m[0].length, +m[2], MESI_IT[m[1].slice(0, 3).toLowerCase()], 1);
+    return out.sort((a, b) => a.i - b.i).map((x) => x.iso);
+  }
+  const ROMANI = { I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6' };
+  function livelloInizio(s) {
+    let m;
+    if ((m = /^\s*quadr[oi]\b[\s:.\-–]*/i.exec(s))) return { id: 'Q', resto: s.slice(m[0].length) };
+    if ((m = /^\s*(?:livello|liv\.?)\s*([1-6]|VI|IV|V|III|II|I|Q)\b[\s:.\-–°º^]*/i.exec(s))) { const t = m[1].toUpperCase(); return { id: ROMANI[t] || t, resto: s.slice(m[0].length) }; }
+    if ((m = /^\s*([1-6])\s*[°º^]\s*(?:livello|liv\.?)?[\s:.\-–]*/i.exec(s))) return { id: m[1], resto: s.slice(m[0].length) };
+    if ((m = /^\s*([1-6])\s+(?:livello|liv\.?)\b[\s:.\-–]*/i.exec(s))) return { id: m[1], resto: s.slice(m[0].length) };
+    if ((m = /^\s*(VI|IV|V|III|II|I)\s*[°º^]?\s*(?:livello|liv\.?)?(?=[\s€]|$)[\s:.\-–]*/.exec(s))) return { id: ROMANI[m[1]], resto: s.slice(m[0].length) };
+    if ((m = /^\s*Q(?=[\s€])[\s:.\-–]*/.exec(s))) return { id: 'Q', resto: s.slice(m[0].length) };
+    if ((m = /^\s*([1-6])\s+(?=€?\s*\d)/.exec(s))) return { id: m[1], resto: s.slice(m[0].length) };
+    return null;
+  }
+  function importiInRiga(s) {
+    const out = []; const re = /(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?!\d)(\s*%)?/g; let m;
+    while ((m = re.exec(s))) { if (m[3]) continue; out.push(parseFloat(m[1].replace(/\./g, '') + '.' + m[2])); }
+    return out;
+  }
+  function leggiContrattoTesto(righe, versioneAttuale) {
+    const L = (Array.isArray(righe) ? righe : []).map((r) => String(r == null ? '' : r).replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const avvisi = []; const cand = {}; const scatti = {}; const SEZ = { v: 0, n: 1, f: 2, x: 3 };
+    let sez = 'n'; let hdr = []; let hdrRiga = -99; let ordine = null; let scattiRiga = -99; let ultLiv = null;
+    const aggiungi = (id, iso, val, s) => { const k = id + '|' + iso; (cand[k] = cand[k] || []).push({ id, iso, val, sez: s }); };
+    L.forEach((riga, i) => {
+      if (/servizi\s+fiduciari|fiduciar|non\s+armat|portierat|ausiliar|custodia\s+non/i.test(riga) && !/guardi[ae]\s+giurat|vigilanza\s+armata|vigilanza\s+privata/i.test(riga)) sez = 'f';
+      else if (/guardi[ae]\s+(particolari\s+)?giurat|vigilanza\s+armata|\bGPG\b|\bG\.?P\.?G\.?\b/i.test(riga)) sez = 'v';
+      if (/ridott|neoassunt|apprendist|primo\s+impiego/i.test(riga)) sez = 'x';
+      if (/scatt|anzianit/i.test(riga)) scattiRiga = i;
+      const liv = livelloInizio(riga);
+      const date = dateInRiga(riga);
+      const imp = liv ? importiInRiga(liv.resto) : importiInRiga(riga);
+      const grandi = imp.filter((v) => v >= 700 && v <= 6000); const piccoli = imp.filter((v) => v >= 10 && v <= 60);
+      if (liv && grandi.length) {
+        ultLiv = i;
+        const proprie = dateInRiga(liv.resto);
+        let ds = null;
+        if (proprie.length === grandi.length) ds = proprie;
+        else if (hdr.length === grandi.length) ds = hdr;
+        else if (hdr.length > grandi.length && grandi.length > 1) { ds = hdr.slice(0, grandi.length); avvisi.push('Livello ' + liv.id + ': ho trovato ' + grandi.length + ' importi e ' + hdr.length + ' date; ho abbinato i primi ' + grandi.length + '. Controlla.'); }
+        else if (hdr.length === 0 && grandi.length === 1 && proprie.length === 1) ds = proprie;
+        if (ds) ds.forEach((d, j) => aggiungi(liv.id, d, grandi[j], sez));
+        else avvisi.push('Livello ' + liv.id + ': non riesco ad abbinare gli importi alle date (righe ' + (i + 1) + '). Riga ignorata.');
+        if (piccoli.length && i - scattiRiga <= 12) scatti[liv.id] = piccoli[piccoli.length - 1];
+        return;
+      }
+      if (liv && piccoli.length && !grandi.length && i - scattiRiga <= 12) { scatti[liv.id] = piccoli[piccoli.length - 1]; return; }
+      if (!liv && date.length) {
+        // riga con date senza livello: o intestazione delle colonne, o riga di una tabella con le date in verticale
+        if (grandi.length >= 6 && grandi.length <= 7 && date.length === 1) {
+          const ids = ordine && ordine.length === grandi.length ? ordine : (grandi.length === 7 ? ['Q', '1', '2', '3', '4', '5', '6'] : ['1', '2', '3', '4', '5', '6']);
+          let val = grandi.slice(); let id = ids.slice();
+          if (!ordine && val[0] < val[val.length - 1]) { val.reverse(); }
+          id.forEach((l, j) => aggiungi(l, date[0], val[j], sez));
+          return;
+        }
+        if (!grandi.length) { if (i - hdrRiga <= 2) hdr = hdr.concat(date); else hdr = date.slice(); hdrRiga = i; }
+        return;
+      }
+      if (!liv) {
+        // intestazione con i livelli in colonna (date in verticale)
+        const seq = []; const re = /quadr[oi]|\bQ\b|\b([1-6])\s*[°º^]|\b(VI|IV|V|III|II|I)\b/g; let m;
+        while ((m = re.exec(riga))) seq.push(/^q/i.test(m[0]) ? 'Q' : (m[1] || ROMANI[m[2]]));
+        if (seq.length >= 6) ordine = seq;
+      }
+    });
+    // scelta: per ogni livello e data vale la tabella della vigilanza; se ci sono valori diversi lo segnalo
+    const scelti = {}; let conflitti = 0;
+    Object.keys(cand).forEach((k) => {
+      const arr = cand[k].slice().sort((a, b) => SEZ[a.sez] - SEZ[b.sez]); scelti[k] = arr[0];
+      if (arr.some((x) => Math.abs(x.val - arr[0].val) > 0.004)) conflitti++;
+    });
+    if (conflitti) avvisi.push('Nel documento ci sono più tabelle con valori diversi per ' + conflitti + ' casi (per esempio servizi fiduciari o minimi ridotti). Ho preferito la tabella della vigilanza: controlla il confronto.');
+    const per = {}; Object.keys(scelti).forEach((k) => { const c = scelti[k]; (per[c.id] = per[c.id] || []).push([c.iso, c.val]); });
+    const livelli = [];
+    const ids = Object.keys(per).concat(Object.keys(scatti).filter((x) => !per[x]));
+    ids.forEach((id) => { const it = { id }; if (per[id]) it.min = per[id].sort((a, b) => (a[0] < b[0] ? -1 : 1)); if (scatti[id]) it.scatto = scatti[id]; livelli.push(it); });
+    const date = []; livelli.forEach((l) => (l.min || []).forEach((p) => { if (date.indexOf(p[0]) < 0) date.push(p[0]); })); date.sort();
+    const ord = (a, b) => (a.id === 'Q' ? 0 : +a.id) - (b.id === 'Q' ? 0 : +b.id); livelli.sort(ord);
+    const trovati = { livelli: livelli.length, minimi: Object.keys(scelti).length, scatti: Object.keys(scatti).length, date };
+    if (!trovati.minimi && !trovati.scatti) { avvisi.push('Non ho trovato tabelle retributive leggibili. Se il PDF è una scansione (immagini) non contiene testo: usa «Inserisci un aumento a mano».'); return { x: null, trovati, avvisi }; }
+    if (trovati.minimi && livelli.filter((l) => l.min).length < 7) avvisi.push('Ho trovato i minimi di ' + livelli.filter((l) => l.min).length + ' livelli su 7: gli altri restano come sono.');
+    const ver = [date.length ? date[date.length - 1] : '', /^\d{4}-\d{2}-\d{2}$/.test(versioneAttuale || '') ? versioneAttuale : ''].sort().pop();
+    const x = { versione: ver || undefined, fonte: 'Letto da un PDF caricato da te (nessun servizio esterno)', ccnl: { livelli } };
+    return { x, trovati, avvisi };
+  }
+
+  const api = { leggiContrattoTesto, dateInRiga, unisciContratto, contrattoCorrente, validaContratto, diffContratto, applicaContratto, allineaLavoratore, scegliContratto, CONTRATTO_BASE, CONTRATTO_META, ptAuto, mapPayslip, applyDraft, meseRiferimento, r2, r5, num, parseHM, fmtHM, festivi, infoGiorno, giorniNelMese, parseYM, MESI, GG, calcola, aggrega,
     nuovoLavoratore, demoLavoratore, demoMese, demoLavoratore2, demoMese2, stimaDetrazioni, irpefAnnua, BASI_IND, uid,
     CCNL, retribuzione, scattiNum, CATALOGO_IND, indDaCatalogo, contributiVigilanza, maggVigilanza, ensure, SUP_DEFAULT, GIORNI_DETRAZIONE,
     ferieMese, confrontaRighe, tipoTrattenuta, TIPI_TRATT, CAT_RIMBORSI };
@@ -2998,18 +3104,19 @@ window.ScadEngine = (function () {
       <div class="stat ot"><span>Straordinari totali</span><b>${h(st)}</b></div>
       <div class="stat ot"><span>Straord. feriale</span><b>${h(a.stFerMin)}</b></div>
       <div class="stat ot"><span>Straord. festivo</span><b>${h(a.stFestMin)}</b></div>
-      <div class="stat"><span>Turni notturni</span><b>${a.notte}</b></div>
-      <div class="stat"><span>Lavoro nei festivi</span><b>${a.festLav}</b></div>
+      <div class="stat sv"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Supervisore</span><b>${a.sup}</b></div>
+      <div class="stat tl"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></svg>Team Leader</span><b>${a.tl}</b></div>
+      <div class="stat nt"><span>Turni notturni</span><b>${a.notte}</b></div>
+      <div class="stat mal"><span>Malattia / permessi</span><b>${a.MA + a.PE}</b></div>
       <div class="stat"><span>Riposi non goduti</span><b>${a.riposoNG}</b></div>
       <div class="stat"><span>Permessi lavorati</span><b>${a.permL}</b></div>
-      <div class="stat"><span>Malattia / permessi</span><b>${a.MA + a.PE}</b></div>
+      <div class="stat"><span>Lavoro nei festivi</span><b>${a.festLav}</b></div>
       <div class="stat"><span>Festività godute</span><b>${a.FG}</b></div>
       ${curW() ? (() => { const f = E.ferieMese(curW(), S.ym, feGet); const senza = !f.ancora && !num(curW().ferie && curW().ferie.residuoAP);
         return `<div class="stat fer"><div class="fer-top"><span>Ferie · saldo (giorni)</span><b>${qty(f.fine)}</b></div>
         <div class="fer-row"><div><span>Godute nel mese</span><b>${qty(a.FE)}</b></div><div><span>Godute nell’anno</span><b>${qty(f.godutoAnno)}</b></div><div><span>Maturate nell’anno</span><b>${qty(f.maturatoAnno)}</b></div></div>
         ${senza ? '<p class="fer-note">Il saldo parte da zero. Carica la tua ultima busta paga (Parametri) o scrivi il saldo nel Cedolino: da lì l’app lo aggiorna ogni mese.</p>' : ''}</div>`; })() : `<div class="stat"><span>Ferie godute</span><b>${a.FE}</b></div>`}
-      <div class="stat sv"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Supervisore</span><b>${a.sup}</b></div>
-      <div class="stat tl"><span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></svg>Team Leader</span><b>${a.tl}</b></div></div>`;
+</div>`;
   }
   function viewTurni() {
     const w = curW(); const m = curM(); const c = calcola(w, m);
@@ -4129,6 +4236,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     $('#modal').addEventListener('change', (e) => {
       if (e.target.dataset.pdf) { S.pdf[e.target.dataset.pdf] = e.target.checked; return; }
       if (e.target.id === 'ctr-file') { ctrFiles(e.target.files); e.target.value = ''; return; }
+      if (e.target.id === 'ctr-lpdf') { const fl = Array.from(e.target.files); e.target.value = ''; ctrLocalPdf(fl); return; }
       if (e.target.id === 'bk-file') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) f.text().then(bkStart, () => backupMsg('Non riesco a leggere il file.')); return; }
       if (e.target.name === 'bkmode' && S.bkp) { S.bkp.mode = e.target.value; S.bkConfirm = false; renderBackup(); return; }
       if (e.target.dataset.sg) { onSgChange(e.target); return; }
@@ -4705,10 +4813,10 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
         <p class="hint">Puoi ricaricare una busta paga più recente quando vuoi, dal pannello in cima: l’app aggiorna i dati.</p>`)}
       ${sec('10. Il contratto si rinnova: aggiornare le tabelle', ol(
         'Tocca i tre puntini in alto a destra e poi <b>«Contratti e tabelle»</b>.',
-        'Per cercare le novità tocca <b>«Cerca aggiornamenti online»</b>. In alternativa tocca «Leggi la tabella da PDF o foto» e scegli il documento del rinnovo.',
+        'Scarica dal sito del tuo sindacato il <b>PDF</b> del contratto (nazionale o provinciale), poi tocca <b>«Scegli il PDF»</b> e selezionalo. L’app lo legge da sola, sul telefono, senza Claude: il file non esce dal tuo dispositivo.',
         'L’app mostra le <b>differenze</b> (per esempio «4° livello: minimo dal 01/06/2027, 1580»). Confrontale con il testo ufficiale o con il cedolino.',
         'Tocca <b>«Applica a me»</b>. Le paghe dei mesi interessati si ricalcolano da sole. Lascia la spunta «Aggiorna anche le mie maggiorazioni e tariffe» se vuoi allinearle.') +
-        '<p class="hint">Non trovi nulla online? Apri «Inserisci un aumento a mano»: scrivi la data e i nuovi minimi dei livelli che cambiano. Chi gestisce l’app può usare «Applica e pubblica per i colleghi»: gli altri lo ricevono da soli alla prossima apertura.</p>')}
+        '<p class="hint">Il PDF è una scansione (solo immagini)? Apri «Inserisci un aumento a mano»: scrivi la data e i nuovi minimi dei livelli che cambiano. Chi gestisce l’app può usare «Applica e pubblica per i colleghi»: gli altri lo ricevono da soli alla prossima apertura.</p>')}
       ${sec('11. Altre funzioni (menu in alto a destra)', ul(
         '<b>Contratti e tabelle</b>: aggiorna retribuzioni e parametri quando il contratto si rinnova.',
                 '<b>Scadenzario titoli GpG</b>: inserisci le scadenze dei tuoi titoli e ottieni date, documenti e pagamenti per il rinnovo.',
@@ -4748,6 +4856,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
     try { await P.dbRO.doc('contratti/attuale').set({ data: clone(pkg), at: Date.now() }); return true; } catch (e) { return false; }
   }
   const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const hint2 = (t) => `<p class="hint" style="margin-top:8px">${t}</p>`;
   function ctrHTML() {
     const C = S.ctr; const cur = E.contrattoCorrente(); const meta = E.CONTRATTO_META;
     const web = impOk() && S.smp.caps && S.smp.caps.webSearch; const can = impOk();
@@ -4759,11 +4868,12 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
         <div class="riga"><div class="n"><b>${esc(E.CCNL.nome)}</b> · Bari e BAT<div class="d">Dati del ${esc(isoIt(meta.versione))} · ${esc(CTR_ORIG[meta.origine] || 'Aggiornato da te')}</div><div class="d">${esc(meta.fonte || '')}</div></div></div>
         <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Livello</th><th>Minimo ${esc(ymLabel(S.ym))}</th><th>Scatto</th><th>Prossimo aumento</th></tr></thead><tbody>${righe}</tbody></table></div>
         ${hint('Minimo mensile lordo conglobato per livello. Gli scatti di anzianità si aggiungono secondo i tuoi scatti.')}</div>
-      <div class="card flat"><h3 style="margin-bottom:6px">Aggiorna</h3>
-        <div class="row-actions"><button class="btn primary" type="button" id="ctr-online"${C.busy || !web ? ' disabled' : ''}>${C.busy === 'online' ? 'Ricerca in corso…' : 'Cerca aggiornamenti online'}</button>${C.busy ? '<button class="btn" type="button" id="ctr-cancel">Annulla</button>' : ''}</div>
-        ${web ? hint('Claude cerca sul web le tabelle più recenti. Tu controlli sempre le differenze prima di applicarle.') : hint(can ? 'La ricerca sul web non è disponibile con questo account. Puoi leggere un PDF o una foto, oppure scrivere i valori a mano.' : 'La lettura automatica è disponibile solo nell’app su Claude. Qui puoi scrivere i valori a mano.')}
-        ${can ? `<div class="row-actions" style="margin-top:8px"><button class="btn" type="button" id="ctr-pick"${C.busy ? ' disabled' : ''}>Leggi la tabella da PDF o foto</button><input type="file" id="ctr-file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden></div>
-        ${C.files.length ? `<div class="fl-list">${C.files.map((f, i) => `<div class="fl-item"><div class="ic">${f.kind === 'img' ? 'IMG' : 'PDF'}</div><div class="nm">${esc(f.name)}</div><button class="btn small ghost" type="button" data-ctr-rm="${i}">Togli</button></div>`).join('')}</div><div class="row-actions"><button class="btn primary" type="button" id="ctr-read"${C.busy ? ' disabled' : ''}>${C.busy === 'file' ? 'Lettura in corso…' : 'Leggi i valori'}</button></div>` : ''}` : ''}
+      <div class="card flat"><h3 style="margin-bottom:6px">Carica il PDF del contratto</h3>
+        <div class="row-actions"><button class="btn primary" type="button" id="ctr-lpick"${C.busy ? ' disabled' : ''}>${C.busy === 'local' ? 'Lettura in corso…' : 'Scegli il PDF (CCNL o provinciale)'}</button><input type="file" id="ctr-lpdf" accept="application/pdf" multiple hidden></div>
+        ${C.busy === 'local' ? '<p class="hint" id="ctr-prog">' + esc(C.prog || 'Apro il file…') + '</p>' : ''}
+        ${hint2('Il PDF viene letto qui, sul tuo telefono: non viene inviato a nessuno, nemmeno a Claude. Leggo le tabelle dei minimi per livello (con le date degli aumenti) e gli scatti. Prima di applicare vedi sempre le differenze.')}
+        ${hint2('Dove trovarlo: il testo del CCNL è sul sito del tuo sindacato; il contratto provinciale lo trovi dal sindacato o dall’azienda. <a href="https://fesica.it/wp-content/uploads/2025/03/CCNL-Istituti-ed-aziende-del-settore-vigilanza-privata-e-servizi-fiduciari-2024-2027.pdf" target="_blank" rel="noopener">CCNL 2024-2027 (PDF)</a>')}
+        ${hint2('Una ricerca online di nuovi contratti senza Claude non è possibile: un’app di questo tipo non può collegarsi ai siti esterni. Scarica il PDF e caricalo qui.')}
       </div>
       ${C.err ? `<div class="msg">${esc(C.err)}</div>` : ''}${C.msg ? `<div class="msg ok">${esc(C.msg)}</div>` : ''}
       ${C.draft ? ctrReview() : ''}
@@ -4780,7 +4890,7 @@ Esempio: [{"g":1,"t":"L","o":"7:15","s":"1:45","n":false,"dubbio":false,"note":"
   }
   function ctrReview() {
     const d = S.ctr.draft; const v = d.v;
-    const src = { online: 'Trovato sul web', file: 'Letto dal documento', mano: 'Inserito a mano' }[d.source] || '';
+    const src = { online: 'Trovato sul web', file: 'Letto dal documento', pdf: 'Letto dal PDF', mano: 'Inserito a mano' }[d.source] || '';
     let h = `<div class="card flat"><h3 style="margin-bottom:6px">${esc(src)}: differenze</h3>`;
     if (v.errori.length) h += v.errori.map((t) => `<div class="msg" style="margin-bottom:6px">${esc(t)}</div>`).join('');
     if (v.avvisi.length) h += v.avvisi.map((t) => `<div class="msg" style="margin-bottom:6px">${esc(t)}</div>`).join('');
@@ -4886,6 +4996,7 @@ ${chiavi}`;
       case 'ctr-close': closeModal(); break;
       case 'ctr-online': ctrRun('online'); break;
       case 'ctr-pick': { const f = $('#ctr-file'); if (f) f.click(); break; }
+      case 'ctr-lpick': { const f = $('#ctr-lpdf'); if (f) f.click(); break; }
       case 'ctr-read': ctrRun('file'); break;
       case 'ctr-cancel': if (C.ctl) C.ctl.abort(); break;
       case 'ctr-apply': ctrApply(false); break;
@@ -4895,6 +5006,36 @@ ${chiavi}`;
       case 'ctr-reset': S.ctrSrc.local = null; try { localStorage.removeItem('turnario:contratto'); } catch (e) { /* ok */ } if (P.kind === 'db') { try { P.db.doc(P.base + 'prefs/contratto').delete().catch(() => {}); } catch (e) { /* ok */ } } applicaContrattoScelto(); C.msg = 'Ora usi ' + (S.ctrSrc.shared ? 'l’aggiornamento ricevuto dal gestore.' : 'le tabelle integrate.'); refreshCtr(); renderView(); break;
       default: break;
     }
+  }
+  // Lettura del PDF del contratto tutta sul dispositivo: pdf.js estrae il testo, poi leggiContrattoTesto cerca le tabelle.
+  async function ctrLocalPdf(list) {
+    const C = S.ctr; if (!C || C.busy) return;
+    list = list.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (!list.length) { C.err = 'Scegli un file PDF.'; refreshCtr(); return; }
+    C.busy = 'local'; C.err = ''; C.msg = ''; C.draft = null; C.prog = ''; refreshCtr();
+    const prog = (t) => { C.prog = t; const el = $('#ctr-prog'); if (el) el.textContent = t; };
+    try {
+      const lib = await loadPdfJs(); const righe = []; let chars = 0; let pagine = 0;
+      for (const f of list) {
+        const doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise; const N = Math.min(doc.numPages, 300); pagine += N;
+        for (let p = 1; p <= N; p++) {
+          if (p === 1 || p % 4 === 0) { prog(f.name + ': pagina ' + p + ' di ' + N); await new Promise((r) => setTimeout(r, 0)); }
+          const tc = await (await doc.getPage(p)).getTextContent();
+          const ls = window.TurniParse && window.TurniParse.lines ? window.TurniParse.lines(tc.items).map((l) => l.text) : tc.items.map((it) => it.str).join(' ').split(/\n/);
+          ls.forEach((t) => { righe.push(t); chars += t.length; });
+        }
+      }
+      if (chars < 200) C.err = 'Questo PDF non contiene testo che io possa leggere (probabilmente è una scansione). Prova «Leggi una foto o un PDF scansionato» con Claude, oppure scrivi i valori a mano.';
+      else {
+        const r = E.leggiContrattoTesto(righe, E.CONTRATTO_META.versione);
+        if (!r.x) C.err = r.avvisi.join(' ');
+        else {
+          ctrDraft(r.x, 'pdf'); const dv = C.draft && C.draft.v;
+          if (dv) { dv.avvisi = r.avvisi.concat(dv.avvisi || []); dv.avvisi.push('Ho letto i minimi (' + r.trovati.minimi + ' valori) e gli scatti (' + r.trovati.scatti + ') in ' + pagine + (pagine === 1 ? ' pagina' : ' pagine') + '. Maggiorazioni e indennità non si leggono da PDF: restano come sono.'); }
+        }
+      }
+    } catch (e) { C.err = 'Non riesco ad aprire questo PDF. Controlla che il file non sia protetto o danneggiato.'; }
+    C.busy = ''; C.prog = ''; refreshCtr();
   }
   function ctrFiles(files) {
     const C = S.ctr; C.err = ''; C.msg = ''; C.draft = null;
