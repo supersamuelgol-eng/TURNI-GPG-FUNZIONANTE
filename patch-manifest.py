@@ -97,3 +97,13 @@ _s, _b = re.subn(r'android:roundIcon="[^"]*"', 'android:roundIcon="@mipmap/ic_vi
 assert _a, 'icona non trovata nel manifest'
 open(_m, 'w', encoding='utf-8').write(_s)
 print('Icona Turni Vigilanza applicata')
+
+# nomi nei widget: corretti qui, prima che la build copi i file, anche se nel repository sono rimasti quelli vecchi
+import glob
+for _f in glob.glob('android-java/*.java') + glob.glob('android-res/layout/*.xml'):
+    _t = open(_f, encoding='utf-8').read()
+    if 'Turni GpG' in _t:
+        open(_f, 'w', encoding='utf-8').write(_t.replace('Turni GpG', 'Turni Vigilanza'))
+_t = open(_m, encoding='utf-8').read()
+open(_m, 'w', encoding='utf-8').write(_t.replace('Turni GpG', 'Turni Vigilanza'))
+print('Nomi dei widget: Turni Vigilanza')
