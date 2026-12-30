@@ -32,8 +32,8 @@ public class SummaryWidget extends AppWidgetProvider {
         int[] wh = { 250, 300 };
         WidgetData.sizeOf(opts, wh);
         WidgetData.frame(c, v, wh[0], wh[1], bg, accent, 26f);
-        String head = "Turni GpG";
-        if (d != null) head = "Turni GpG  \u00b7  " + d.optString("ym", "").toUpperCase();
+        String head = "Turni Vigilanza";
+        if (d != null) head = "Turni Vigilanza  \u00b7  " + d.optString("ym", "").toUpperCase();
         v.setTextViewText(R.id.sum_head, head);
         v.setTextColor(R.id.sum_head, accent);
         Intent svc = new Intent(c, SummaryService.class);

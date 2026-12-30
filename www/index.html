@@ -2875,7 +2875,7 @@ window.ScadEngine = (function () {
     try {
       const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
       if (!dl) { say('Salvataggio file non disponibile qui.'); return; }
-      await dl.save({ filename: 'Scadenzario-GpG.ics', data: new Blob([o.text], { type: 'text/calendar' }) }); say('File calendario salvato (' + o.n + ' eventi). Aprilo per aggiungerli al calendario.');
+      await dl.save({ filename: 'Scadenzario-Vigilanza.ics', data: new Blob([o.text], { type: 'text/calendar' }) }); say('File calendario salvato (' + o.n + ' eventi). Aprilo per aggiungerli al calendario.');
     } catch (e) { say('Salvataggio annullato.'); }
   }
   function say(t) { info = t; const el = root.querySelector('#sc-msg'); if (el) el.textContent = t; }
@@ -6764,7 +6764,7 @@ ${chiavi}`;
       const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
       if (!dl) { pdfMsg('Il salvataggio di file non è disponibile in questa visualizzazione. Apri l’app dal suo link su Claude.'); return; }
       const nm = (curW().nome || 'lavoratore').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      await dl.save({ filename: 'Turni-GpG_' + nm + '_' + S.ym + '.pdf', data });
+      await dl.save({ filename: 'Turni-Vigilanza_' + nm + '_' + S.ym + '.pdf', data });
       toast('PDF creato'); closeModal();
     } catch (e) {
       const c = e && e.code;

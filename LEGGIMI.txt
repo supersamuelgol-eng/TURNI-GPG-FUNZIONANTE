@@ -1,4 +1,4 @@
-TURNI GPG - creare l'APK con GitHub
+TURNI VIGILANZA - creare l'APK con GitHub
 
 1. Su github.com crea un repository (anche privato), es. "turni-gpg".
 2. Carica TUTTO il contenuto di questa cartella, compresa la cartella
@@ -23,7 +23,7 @@ Note
 - Per aggiornare l'app: sostituisci i file in www/ e il workflow ricrea l'APK.
 
 Widget (solo APK)
-- Tieni premuto sulla schermata Home > Widget > TURNI GPG, poi scegli
+- Tieni premuto sulla schermata Home > Widget > Turni Vigilanza, poi scegli
   "Riepilogo mese" , "Turni di oggi" (grande) oppure "Oggi 2x2" e "Netto e conteggi 4x2".
 - Si aggiornano quando salvi un turno e ogni 30 minuti circa.
 - Il riepilogo mostra il mese in corso; "Turni di oggi" mostra oggi e i

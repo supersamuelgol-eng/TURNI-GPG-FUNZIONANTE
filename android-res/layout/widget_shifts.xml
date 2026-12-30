@@ -4,7 +4,7 @@
   <ImageView android:id="@+id/w_gloss" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_gloss" android:importantForAccessibility="no" />
   <ImageView android:id="@+id/w_line" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/shape_stroke_26" android:importantForAccessibility="no" />
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="10dp" android:paddingBottom="6dp">
-    <TextView android:id="@+id/sh_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Turni GpG" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:paddingBottom="6dp" android:paddingLeft="4dp" android:maxLines="1" />
+    <TextView android:id="@+id/sh_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Turni Vigilanza" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" android:paddingBottom="6dp" android:paddingLeft="4dp" android:maxLines="1" />
     <ListView android:id="@+id/sh_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" android:overScrollMode="never" />
   </LinearLayout>
 </FrameLayout>
