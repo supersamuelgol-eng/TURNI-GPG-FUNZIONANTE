@@ -21,8 +21,8 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        NotificationChannel r = new NotificationChannel(CH_REM, "Promemoria scadenze", NotificationManager.IMPORTANCE_HIGH);
-        r.setDescription("Promemoria dello scadenzario titoli");
+        NotificationChannel r = new NotificationChannel(CH_REM, "Promemoria turni e scadenze", NotificationManager.IMPORTANCE_HIGH);
+        r.setDescription("Avvisi dei turni e dello scadenzario titoli");
         nm.createNotificationChannel(r);
         NotificationChannel a = new NotificationChannel(CH_ALARM, "Sveglie scadenze", NotificationManager.IMPORTANCE_HIGH);
         a.setDescription("Sveglie dello scadenzario titoli");

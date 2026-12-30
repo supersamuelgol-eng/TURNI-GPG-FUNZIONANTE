@@ -1,6 +1,6 @@
 {
   "appId": "it.turnigpg.app",
-  "appName": "Turni GpG",
+  "appName": "Turni Vigilanza",
   "webDir": "www",
   "backgroundColor": "#131417",
   "server": { "androidScheme": "https" }
